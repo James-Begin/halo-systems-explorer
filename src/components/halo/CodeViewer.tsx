@@ -71,13 +71,13 @@ const FullRows = memo(function FullRows({ lines, changed, focus, matches }: Full
                 data-line={no}
                 className={cn(
                   "code-row",
-                  changed.has(no) && "bg-unique/10",
-                  no === focus && "bg-primary/15",
-                  matches.has(no) && "bg-shared/15",
+                  changed.has(no) && "bg-[#ECFDF3]/75",
+                  no === focus && "bg-[#E0EAFF]",
+                  matches.has(no) && "bg-[#FEF3C7]",
                 )}
               >
-                <span className={cn("w-1 shrink-0", changed.has(no) && "bg-unique")} />
-                <span className="w-12 shrink-0 select-none pr-3 text-right text-muted-foreground/60">{no}</span>
+                <span className={cn("w-[3px] shrink-0", changed.has(no) && "bg-[#1E6F43]")} />
+                <span className="w-12 shrink-0 select-none pr-3 text-right text-muted-foreground/70">{no}</span>
                 <span className="pr-6">
                   <Toks toks={toks} />
                 </span>
@@ -112,17 +112,17 @@ const DiffRows = memo(function DiffRows({ rows, toks, focusIdx, matches }: DiffP
                 key={i}
                 className={cn(
                   "code-row",
-                  r.kind === "add" && "bg-unique/10",
-                  r.kind === "del" && "bg-removed/10",
-                  r.kind === "hunk" && "bg-primary/10 text-primary",
+                  r.kind === "add" && "bg-[#ECFDF3]",
+                  r.kind === "del" && "bg-[#FEF2F2]",
+                  r.kind === "hunk" && "bg-[#EFF4FF] text-primary",
                   r.kind === "meta" && "text-muted-foreground",
-                  i === focusIdx && "outline outline-1 -outline-offset-1 outline-primary/60",
-                  matches.has(i) && "bg-shared/15",
+                  i === focusIdx && "outline outline-1 -outline-offset-1 outline-primary",
+                  matches.has(i) && "bg-[#FEF3C7]",
                 )}
               >
-                <span className={cn("w-1 shrink-0", r.kind === "add" && "bg-unique", r.kind === "del" && "bg-removed")} />
-                <span className="w-11 shrink-0 select-none pr-2 text-right text-muted-foreground/60">{r.oldNo ?? ""}</span>
-                <span className="w-11 shrink-0 select-none pr-2 text-right text-muted-foreground/60">{r.newNo ?? ""}</span>
+                <span className={cn("w-[3px] shrink-0", r.kind === "add" && "bg-[#1E6F43]", r.kind === "del" && "bg-[#B91C1C]")} />
+                <span className="w-11 shrink-0 select-none pr-2 text-right text-muted-foreground/65">{r.oldNo ?? ""}</span>
+                <span className="w-11 shrink-0 select-none pr-2 text-right text-muted-foreground/65">{r.newNo ?? ""}</span>
                 <span
                   className={cn(
                     "w-4 shrink-0 select-none text-center",
@@ -260,7 +260,7 @@ export function CodeViewer({ branch, files, focusPattern, syncToken }: Props) {
   };
 
   return (
-    <div className="flex h-full min-w-0 flex-col bg-background">
+    <div className="flex h-full min-w-0 flex-col bg-[#FAFBFC]">
       <div className="thin-scroll flex h-9 shrink-0 items-stretch overflow-x-auto border-b bg-card" role="tablist" aria-label="Files">
         {files.length === 0 ? (
           <span className="flex items-center px-3 text-xs text-muted-foreground">No source file for this block</span>
@@ -283,12 +283,12 @@ export function CodeViewer({ branch, files, focusPattern, syncToken }: Props) {
         )}
       </div>
 
-      <div className="flex shrink-0 flex-wrap items-center gap-2 border-b px-2 py-1.5">
+      <div className="flex shrink-0 flex-wrap items-center gap-2 border-b bg-background px-2.5 py-1.5">
         <div className="flex overflow-hidden rounded-sm border text-[11px]">
           {(
             [
               ["diff", `Diff vs ${BASE_SHORT}`],
-              ["full", "Full File"],
+              ["full", "Full file"],
             ] as const
           ).map(([m, label]) => (
             <button
@@ -333,7 +333,7 @@ export function CodeViewer({ branch, files, focusPattern, syncToken }: Props) {
       </div>
 
       {file ? (
-        <div className="flex shrink-0 items-center gap-2 border-b px-2 py-1">
+        <div className="flex shrink-0 items-center gap-2 border-b bg-background px-2.5 py-1">
           <span className="num min-w-0 truncate text-[11px] text-muted-foreground" title={file.path}>
             <span className="text-foreground/80">{file.ref.length === 40 ? file.ref.slice(0, 8) : file.ref}</span>:{file.path}
           </span>

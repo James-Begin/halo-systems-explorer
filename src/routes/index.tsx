@@ -1,17 +1,16 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Bar, BarChart, CartesianGrid, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { BadgePill, Section } from "@/components/halo/ui";
 import { RUN, benchmarks } from "@/data/benchmarks";
-import { BASE_COMMIT } from "@/data/codeFiles";
-import { CONTAINER, MATRIX, TEAM_LEAD, tracks } from "@/data/tracks";
+import { BASE_COMMIT, BASE_SHORT } from "@/data/codeFiles";
+import { CONTAINER, MATRIX, PLATFORMS, TEAM_LEAD, tracks } from "@/data/tracks";
 import type { RowResult } from "@/data/types";
 import { cn } from "@/lib/utils";
 
-const TITLE = "Halo X-Ray | White Circle Halo Competition optimization writeup";
+const TITLE = "Halo Optimization Notes — White Circle Halo Competition";
 const DESCRIPTION =
-  "Seven Halo optimization tracks by @James-Begin: three GPU step-time tracks and four 16-CPU data-processing tracks, with an architecture and code explorer for each.";
+  "Seven White Circle Halo Competition optimization tracks by @James-Begin: three 1x H100 SFT step-time tracks and four 16-CPU data-processing tracks, with interactive architecture schematics and verbatim source diffs.";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -21,7 +20,6 @@ export const Route = createFileRoute("/")({
       { property: "og:title", content: TITLE },
       { property: "og:description", content: DESCRIPTION },
       { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: Overview,
@@ -29,12 +27,12 @@ export const Route = createFileRoute("/")({
 
 type Metric = RowResult["category"];
 const METRICS: [Metric, string, string][] = [
-  ["sft-step-time", "SFT step time", "Row gain on 1x H100, tok/s/GPU head over base."],
-  ["data-processing", "Data processing", "Row gain on 16 CPUs, rows/s head over base."],
-  ["tokenization", "Tokenization", "Row gain on 16 CPUs, tokens/s head over base."],
+  ["sft-step-time", "SFT step time (1x H100)", "Geometric mean speedup over base-fitting sweep points, tok/s/GPU."],
+  ["data-processing", "Data processing (16 CPUs)", "Cold-start Parquet-to-packed-Arrow bake speedup, rows/s."],
+  ["tokenization", "Tokenization (16 CPUs)", "Standalone raw-text tokenize_dataset speedup, tokens/s."],
 ];
 
-const AXIS = { fontSize: 11, fontFamily: "var(--font-mono)", fill: "var(--muted-foreground)" };
+const AXIS = { fontSize: 11, fontFamily: "var(--font-mono)", fill: "#535A6B" };
 
 function Comparison() {
   const [metric, setMetric] = useState<Metric>("sft-step-time");
@@ -45,40 +43,49 @@ function Comparison() {
     return row ? [{ name: t.tab, model: t.model, Gain: row.gain, row: row.row }] : [];
   });
   const note = METRICS.find(([m]) => m === metric)?.[2];
+
   return (
-    <div className="rounded-lg border bg-card">
-      <div className="flex flex-wrap items-center gap-2 border-b px-3 py-2">
-        <div className="flex overflow-hidden rounded-sm border text-[11px]" role="group" aria-label="Comparison metric">
+    <div>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b pb-2">
+        <div className="flex flex-wrap items-center gap-5" role="group" aria-label="Comparison metric">
           {METRICS.map(([m, label]) => (
             <button
               key={m}
               type="button"
               aria-pressed={metric === m}
               onClick={() => setMetric(m)}
-              className={cn("px-2.5 py-1 transition-colors", metric === m ? "bg-primary/15 text-primary" : "text-muted-foreground hover:text-foreground")}
+              className={cn(
+                "border-b-2 pb-1 text-xs transition-colors",
+                metric === m ? "border-primary font-medium text-foreground" : "border-transparent text-muted-foreground hover:text-foreground",
+              )}
             >
               {label}
             </button>
           ))}
         </div>
-        <span className="ml-auto text-[11px] text-muted-foreground">{note}</span>
+        <span className="text-xs text-muted-foreground">{note}</span>
       </div>
-      <div className="h-[280px] p-3" data-testid="overview-chart">
+      <div className="mt-4 h-[270px]" data-testid="overview-chart">
         {mounted ? (
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={data} margin={{ top: 20, right: 8, left: 0, bottom: 0 }}>
-              <CartesianGrid stroke="var(--border)" vertical={false} />
-              <XAxis dataKey="name" tick={AXIS} tickLine={false} axisLine={{ stroke: "var(--border)" }} />
+              <CartesianGrid stroke="#E2E8F0" vertical={false} />
+              <XAxis dataKey="name" tick={AXIS} tickLine={false} axisLine={{ stroke: "#CBD5E1" }} />
               <YAxis tick={AXIS} tickLine={false} axisLine={false} width={44} tickFormatter={(v: number) => `${v}x`} />
               <Tooltip
-                contentStyle={{ background: "var(--card)", border: "1px solid var(--border)", borderRadius: 6, fontSize: 12, fontFamily: "var(--font-mono)" }}
-                labelStyle={{ color: "var(--foreground)" }}
-                itemStyle={{ color: "var(--foreground)" }}
-                cursor={{ fill: "color-mix(in oklab, var(--foreground) 5%, transparent)" }}
+                contentStyle={{ background: "#FFFFFF", border: "1px solid #D5DBE5", borderRadius: 4, fontSize: 12, fontFamily: "var(--font-mono)" }}
+                labelStyle={{ color: "#14171F", fontWeight: 600 }}
+                itemStyle={{ color: "#14171F" }}
+                cursor={{ fill: "rgba(30, 64, 175, 0.05)" }}
                 formatter={(v: number, _n: string, item: { payload?: { row: string } }) => [`${v.toFixed(4)}x`, item.payload?.row ?? "gain"]}
               />
-              <Bar dataKey="Gain" fill={metric === "sft-step-time" ? "var(--unique)" : "var(--shared)"} radius={[2, 2, 0, 0]} maxBarSize={72} isAnimationActive={false}>
-                <LabelList dataKey="Gain" position="top" formatter={(v: number) => `${v.toFixed(2)}x`} style={{ fontSize: 11, fontFamily: "var(--font-mono)", fill: "var(--foreground)" }} />
+              <Bar dataKey="Gain" fill="#1E40AF" radius={[2, 2, 0, 0]} maxBarSize={64} isAnimationActive={false}>
+                <LabelList
+                  dataKey="Gain"
+                  position="top"
+                  formatter={(v: number) => `${v.toFixed(2)}x`}
+                  style={{ fontSize: 11, fontFamily: "var(--font-mono)", fill: "#1E40AF", fontWeight: 500 }}
+                />
               </Bar>
             </BarChart>
           </ResponsiveContainer>
@@ -90,88 +97,144 @@ function Comparison() {
 
 function Overview() {
   return (
-    <main className="mx-auto max-w-[1600px] space-y-10 px-4 pb-20 pt-6">
-      <div>
-        <h1 className="text-xl font-semibold tracking-tight">White Circle Halo Competition: optimization submissions</h1>
-        <p className="mt-2 max-w-3xl text-sm leading-6 text-muted-foreground">
-          Seven tracks from one fork. Three measure SFT step time on a single H100; four measure data processing and tokenization on 16
-          CPUs. Every track page opens with the model's architecture next to the source that changed, followed by the full result.
+    <main className="mx-auto max-w-[1160px] space-y-14 px-6 pb-24 pt-10">
+      <header className="border-b border-foreground/20 pb-8">
+        <h1 className="font-serif-display max-w-3xl text-[32px] font-semibold leading-[1.18] tracking-[-0.02em] text-foreground sm:text-[38px]">
+          Optimizing Halo Across Seven Tracks: Kernels, Host Dispatch, and Native Data Bakes
+        </h1>
+        <p className="mt-4 max-w-[68ch] text-[15px] leading-[1.7] text-foreground/85">
+          This technical note documents seven optimization branches built on Halo 1.3.0 (base{" "}
+          <code className="num text-[13px]">{BASE_SHORT}</code>). Three branches accelerate single-H100 SFT step time
+          without changing trained rows, losses, or optimizer updates; four accelerate cold-start 16-CPU data
+          processing and tokenization with bit-identical batch digests. Select any track below to open its interactive
+          architecture schematic beside the verbatim source diffs.
         </p>
-        <dl className="num mt-4 grid gap-px overflow-hidden rounded-lg border bg-border text-[11px] sm:grid-cols-2 lg:grid-cols-4">
-          {[
-            ["Team lead", TEAM_LEAD],
-            ["base_commit", BASE_COMMIT],
-            ["Container", CONTAINER],
-            ["Measurement", `${RUN.repeats} repeats, seed ${RUN.seed}, ${RUN.checksPassed}/${RUN.checksTotal} kit checks PASS on every row`],
-          ].map(([k, v]) => (
-            <div key={k} className="min-w-0 bg-card p-3">
-              <dt className="text-[10px] uppercase tracking-widest text-muted-foreground">{k}</dt>
-              <dd className="mt-1 break-all text-foreground">{v}</dd>
-            </div>
-          ))}
-        </dl>
-      </div>
 
-      <Section id="tracks" title="Tracks">
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          {tracks.map((t) => (
-            <Link
-              key={t.id}
-              to={t.route}
-              className="group flex flex-col rounded-lg border bg-card p-3 transition-colors hover:border-primary/60"
-            >
-              <div className="flex items-center gap-2">
-                <span className="num text-[10px] uppercase tracking-widest text-muted-foreground">{t.trackId}</span>
-                <span
-                  className={cn(
-                    "num ml-auto rounded-sm border px-1 text-[10px]",
-                    t.kind === "cpu" ? "border-shared/40 text-shared" : "border-unique/40 text-unique",
-                  )}
-                >
-                  {t.kind === "cpu" ? "16 CPU" : t.kind === "gpu" ? "1x H100" : "1x H100 + 16 CPU"}
-                </span>
-              </div>
-              <div className="mt-2 text-sm font-medium">{t.model}</div>
-              <div className="num mt-1 text-2xl font-semibold tracking-tight text-primary">{t.headline}</div>
-              <p className="mt-2 flex-1 text-xs leading-5 text-muted-foreground">{t.summary}</p>
-              <div className="num mt-3 flex items-center gap-1 text-[11px] text-muted-foreground group-hover:text-primary">
-                {t.branch}
-                <ArrowRight className="ml-auto size-3.5" />
-              </div>
-            </Link>
-          ))}
+        <dl className="mt-6 grid gap-x-8 gap-y-2 border-t pt-4 text-xs sm:grid-cols-2 lg:grid-cols-4">
+          <div>
+            <dt className="text-muted-foreground">Team lead</dt>
+            <dd className="num mt-0.5 font-medium text-foreground">{TEAM_LEAD}</dd>
+          </div>
+          <div>
+            <dt className="text-muted-foreground">Base commit</dt>
+            <dd className="num mt-0.5 truncate text-foreground" title={BASE_COMMIT}>
+              {BASE_COMMIT.slice(0, 12)}
+            </dd>
+          </div>
+          <div>
+            <dt className="text-muted-foreground">Image</dt>
+            <dd className="num mt-0.5 truncate text-foreground" title={CONTAINER}>
+              halo:hopper-1.3.0
+            </dd>
+          </div>
+          <div>
+            <dt className="text-muted-foreground">Verification</dt>
+            <dd className="mt-0.5 text-foreground">
+              {RUN.repeats} interleaved repeats, seed {RUN.seed}, all kit checks pass
+            </dd>
+          </div>
+        </dl>
+      </header>
+
+      <Section id="tracks" title="Submitted tracks" aside="Select any row to open its interactive schematic and verbatim diff.">
+        <div className="thin-scroll overflow-x-auto">
+          <table className="w-full min-w-[760px] border-y-[1.5px] border-foreground text-left text-[13px]">
+            <thead>
+              <tr className="border-b border-foreground/30 text-xs text-muted-foreground">
+                <th className="py-2.5 pr-4 font-medium">Track</th>
+                <th className="px-3 py-2.5 font-medium">Model</th>
+                <th className="px-3 py-2.5 font-medium">Hardware</th>
+                <th className="px-3 py-2.5 font-medium">Branch</th>
+                <th className="py-2.5 pl-3 text-right font-medium">Measured result</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border/70">
+              {tracks.map((t) => (
+                <tr key={t.id} className="group transition-colors hover:bg-card">
+                  <td className="py-3 pr-4">
+                    <Link
+                      to={t.route}
+                      className="num font-semibold text-primary underline-offset-4 group-hover:underline"
+                    >
+                      {t.trackId}
+                    </Link>
+                  </td>
+                  <td className="px-3 py-3">
+                    <Link to={t.route} className="block font-medium text-foreground">
+                      {t.model}
+                    </Link>
+                    <span className="mt-0.5 block max-w-[46ch] text-xs text-muted-foreground">{t.setup}</span>
+                  </td>
+                  <td className="px-3 py-3 text-xs text-muted-foreground">
+                    {t.kind === "cpu" ? "16 CPUs" : t.kind === "gpu" ? "1x H100 80GB" : "1x H100 + 16 CPUs"}
+                  </td>
+                  <td className="num px-3 py-3 text-xs text-muted-foreground">{t.branch}</td>
+                  <td className="num py-3 pl-3 text-right font-semibold text-foreground">{t.headline}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       </Section>
 
-      <Section id="comparison" title="Comparison across tracks">
+      <Section id="comparison" title="Cross-track benchmark comparison">
         <Comparison />
       </Section>
 
-      <Section id="matrix" title="Unique vs shared attribution matrix" aside="A blank cell is stock: the track does not touch that component.">
-        <div className="thin-scroll overflow-x-auto rounded-lg border">
-          <table className="w-full min-w-[900px] text-xs">
-            <thead className="num text-[10px] uppercase tracking-wider text-muted-foreground">
-              <tr className="border-b bg-card">
-                <th className="px-3 py-1.5 text-left font-normal">Optimization</th>
+      <Section
+        id="matrix"
+        title="Unique vs. shared attribution matrix"
+        aside="Shared infrastructure is credited once so tracks do not double-count work."
+      >
+        <div className="thin-scroll overflow-x-auto">
+          <table className="w-full min-w-[840px] border-y-[1.5px] border-foreground text-left text-xs">
+            <thead>
+              <tr className="border-b border-foreground/30 text-muted-foreground">
+                <th className="py-2.5 pr-4 font-medium">Optimization</th>
                 {tracks.map((t) => (
-                  <th key={t.id} className="px-2 py-1.5 text-center font-normal">
-                    {t.tab}
+                  <th key={t.id} className="px-2 py-2.5 text-center font-medium">
+                    <Link to={t.route} className="hover:text-primary hover:underline underline-offset-4">
+                      {t.tab}
+                    </Link>
                   </th>
                 ))}
               </tr>
             </thead>
-            <tbody>
+            <tbody className="divide-y divide-border/70">
               {MATRIX.map((row) => (
-                <tr key={row.component} className="border-b last:border-b-0 hover:bg-panel-2">
-                  <td className="px-3 py-1.5">{row.component}</td>
+                <tr key={row.component} className="hover:bg-card/80">
+                  <td className="py-2.5 pr-4 text-[13px] text-foreground">{row.component}</td>
                   {tracks.map((t) => {
                     const badge = row.cells[t.id];
                     return (
-                      <td key={t.id} className="px-2 py-1.5 text-center">
-                        {badge ? <BadgePill badge={badge} /> : <span className="text-stock/60">·</span>}
+                      <td key={t.id} className="px-2 py-2.5 text-center">
+                        {badge ? <BadgePill badge={badge} short /> : <span className="text-muted-foreground/40">—</span>}
                       </td>
                     );
                   })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </Section>
+
+      <Section id="platforms" title="Platforms used">
+        <div className="overflow-x-auto">
+          <table className="w-full border-y-[1.5px] border-foreground text-left text-[13px]">
+            <thead>
+              <tr className="border-b border-foreground/30 text-xs text-muted-foreground">
+                <th className="py-2 pr-4 font-medium">Platform</th>
+                <th className="px-4 py-2 font-medium">Product</th>
+                <th className="py-2 pl-4 font-medium">What ran there</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border/70">
+              {PLATFORMS.map((p) => (
+                <tr key={p.platform}>
+                  <td className="py-2.5 pr-4 font-medium text-foreground">{p.platform}</td>
+                  <td className="px-4 py-2.5 text-foreground/85">{p.use}</td>
+                  <td className="py-2.5 pl-4 text-muted-foreground">{p.scope}</td>
                 </tr>
               ))}
             </tbody>

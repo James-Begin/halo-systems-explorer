@@ -16,21 +16,15 @@ import { TopBar } from "../components/halo/TopBar";
 
 function NotFoundComponent() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <h1 className="text-7xl font-bold text-foreground">404</h1>
-        <h2 className="mt-4 text-xl font-semibold text-foreground">Page not found</h2>
+    <div className="flex min-h-[70vh] items-center justify-center bg-background px-6">
+      <div className="max-w-md">
+        <h1 className="font-serif-display text-2xl font-semibold text-foreground">Page not found</h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          The page you're looking for doesn't exist or has been moved.
+          The requested route does not match any of the seven Halo optimization writeups.
         </p>
-        <div className="mt-6">
-          <Link
-            to="/"
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
-          >
-            Go home
-          </Link>
-        </div>
+        <Link to="/" className="mt-4 inline-block text-sm font-medium text-primary underline underline-offset-4">
+          Return to overview
+        </Link>
       </div>
     </div>
   );
@@ -44,30 +38,26 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   }, [error]);
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <h1 className="text-xl font-semibold tracking-tight text-foreground">
-          This page didn't load
-        </h1>
+    <div className="flex min-h-[70vh] items-center justify-center bg-background px-6">
+      <div className="max-w-md border-t-2 border-foreground pt-4">
+        <h1 className="font-serif-display text-2xl font-semibold text-foreground">Render error</h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          Something went wrong on our end. You can try refreshing or head back home.
+          {error instanceof Error ? error.message : "An unexpected error occurred."}
         </p>
-        <div className="mt-6 flex flex-wrap justify-center gap-2">
+        <div className="mt-4 flex gap-4 text-sm">
           <button
+            type="button"
             onClick={() => {
-              router.invalidate();
               reset();
+              void router.invalidate();
             }}
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+            className="font-medium text-primary underline underline-offset-4"
           >
             Try again
           </button>
-          <a
-            href="/"
-            className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
-          >
-            Go home
-          </a>
+          <Link to="/" className="text-muted-foreground underline underline-offset-4">
+            Overview
+          </Link>
         </div>
       </div>
     </div>
@@ -76,30 +66,30 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
-    // Replace these placeholders with the app's name and description when first building the app.
-    // Each content route, / included, must still set its own head(). Never add og:image or
-    // twitter:image here: every page without its own would inherit the root's preview image.
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Halo X-Ray" },
-      { name: "description", content: "Interactive technical writeup and code explorer for seven Halo optimization tracks." },
+      { title: "Halo Optimization Notes — @James-Begin" },
+      {
+        name: "description",
+        content: "Interactive architecture schematics, verbatim source diffs, and benchmark reports across seven White Circle Halo Competition tracks.",
+      },
       { name: "author", content: "@James-Begin" },
-      { property: "og:title", content: "Halo X-Ray" },
-      { property: "og:description", content: "Interactive technical writeup and code explorer for seven Halo optimization tracks." },
+      { property: "og:title", content: "Halo Optimization Notes — @James-Begin" },
+      {
+        property: "og:description",
+        content: "Interactive architecture schematics, verbatim source diffs, and benchmark reports across seven White Circle Halo Competition tracks.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
     links: [
-      {
-        rel: "stylesheet",
-        href: appCss,
-      },
+      { rel: "stylesheet", href: appCss },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&display=swap",
       },
       { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
     ],
@@ -129,7 +119,6 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <TopBar />
       <Outlet />
     </QueryClientProvider>

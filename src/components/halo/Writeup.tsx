@@ -19,15 +19,15 @@ const TONE: Record<NonNullable<Kpi["tone"]>, string> = {
 
 export function KpiStrip({ kpis }: { kpis: Kpi[] }) {
   return (
-    <div className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border bg-border md:grid-cols-3 xl:grid-cols-6">
+    <dl className="grid grid-cols-2 gap-x-8 gap-y-5 border-y border-foreground/20 py-4 md:grid-cols-3 xl:grid-cols-6">
       {kpis.map((k) => (
-        <div key={k.label} className="min-w-0 bg-card p-3">
-          <div className="num text-[10px] uppercase tracking-widest text-muted-foreground">{k.label}</div>
-          <div className={cn("num mt-1 text-lg font-semibold leading-6", k.tone ? TONE[k.tone] : "text-foreground")}>{k.value}</div>
-          {k.sub ? <div className="num mt-0.5 text-[11px] leading-4 text-muted-foreground">{k.sub}</div> : null}
+        <div key={k.label} className="min-w-0">
+          <dt className="text-xs text-muted-foreground">{k.label}</dt>
+          <dd className={cn("num mt-1 text-lg font-semibold leading-snug", k.tone ? TONE[k.tone] : "text-foreground")}>{k.value}</dd>
+          {k.sub ? <div className="mt-0.5 text-[11px] leading-4 text-muted-foreground">{k.sub}</div> : null}
         </div>
       ))}
-    </div>
+    </dl>
   );
 }
 
@@ -37,12 +37,12 @@ function useMounted() {
   return m;
 }
 
-const AXIS = { fontSize: 11, fontFamily: "var(--font-mono)", fill: "var(--muted-foreground)" };
+const AXIS = { fontSize: 11, fontFamily: "var(--font-mono)", fill: "#535A6B" };
 const TOOLTIP = {
-  contentStyle: { background: "var(--card)", border: "1px solid var(--border)", borderRadius: 6, fontSize: 12, fontFamily: "var(--font-mono)" },
-  labelStyle: { color: "var(--foreground)" },
-  itemStyle: { color: "var(--foreground)" },
-  cursor: { fill: "color-mix(in oklab, var(--foreground) 5%, transparent)" },
+  contentStyle: { background: "#FFFFFF", border: "1px solid #D5DBE5", borderRadius: 4, fontSize: 12, fontFamily: "var(--font-mono)", boxShadow: "0 2px 8px rgba(15,23,42,0.06)" },
+  labelStyle: { color: "#14171F", fontWeight: 600 },
+  itemStyle: { color: "#14171F" },
+  cursor: { fill: "rgba(30, 64, 175, 0.05)" },
 };
 const LABEL = { fontSize: 10, fontFamily: "var(--font-mono)" };
 
@@ -59,7 +59,7 @@ function ChartBody({ row, view }: { row: RowResult; view: View }) {
   if (view === "vram" && !gpu) {
     return (
       <p className="flex h-full items-center justify-center text-xs text-muted-foreground">
-        CPU-only row on 16 CPUs: no GPU memory is measured.
+        CPU-only reference row (16 CPUs): no GPU VRAM is measured.
       </p>
     );
   }
@@ -67,16 +67,16 @@ function ChartBody({ row, view }: { row: RowResult; view: View }) {
     const data = row.points.map((p) => ({ name: p.label, Base: p.base ?? null, Head: p.head ?? null, baseOom: p.baseFit === "OOM" }));
     return (
       <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={data} margin={{ top: 18, right: 8, left: 0, bottom: 0 }} barGap={2}>
-          <CartesianGrid stroke="var(--border)" vertical={false} />
-          <XAxis dataKey="name" tick={AXIS} tickLine={false} axisLine={{ stroke: "var(--border)" }} />
-          <YAxis tick={AXIS} tickLine={false} axisLine={false} width={56} tickFormatter={compact} />
+        <BarChart data={data} margin={{ top: 20, right: 8, left: 0, bottom: 0 }} barGap={3}>
+          <CartesianGrid stroke="#E2E8F0" vertical={false} />
+          <XAxis dataKey="name" tick={AXIS} tickLine={false} axisLine={{ stroke: "#CBD5E1" }} />
+          <YAxis tick={AXIS} tickLine={false} axisLine={false} width={58} tickFormatter={compact} />
           <Tooltip {...TOOLTIP} formatter={(v: number) => `${fmt(v)} ${row.unit}`} />
-          <Bar dataKey="Base" fill="var(--stock)" radius={[2, 2, 0, 0]} isAnimationActive={false}>
-            <LabelList dataKey="Base" position="top" formatter={(v: number | null) => (v === null ? "" : compact(v))} style={{ ...LABEL, fill: "var(--muted-foreground)" }} />
+          <Bar dataKey="Base" fill="#B8C2CE" radius={[2, 2, 0, 0]} isAnimationActive={false}>
+            <LabelList dataKey="Base" position="top" formatter={(v: number | null) => (v === null ? "" : compact(v))} style={{ ...LABEL, fill: "#64748B" }} />
           </Bar>
-          <Bar dataKey="Head" fill="var(--unique)" radius={[2, 2, 0, 0]} isAnimationActive={false}>
-            <LabelList dataKey="Head" position="top" formatter={(v: number | null) => (v === null ? "" : compact(v))} style={{ ...LABEL, fill: "var(--unique)" }} />
+          <Bar dataKey="Head" fill="#1E40AF" radius={[2, 2, 0, 0]} isAnimationActive={false}>
+            <LabelList dataKey="Head" position="top" formatter={(v: number | null) => (v === null ? "" : compact(v))} style={{ ...LABEL, fill: "#1E40AF", fontWeight: 500 }} />
           </Bar>
         </BarChart>
       </ResponsiveContainer>
@@ -86,21 +86,25 @@ function ChartBody({ row, view }: { row: RowResult; view: View }) {
     const data = row.points.filter((p) => p.speedup !== undefined).map((p) => ({ name: p.label, Speedup: p.speedup }));
     return (
       <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={data} margin={{ top: 18, right: 8, left: 0, bottom: 0 }}>
-          <CartesianGrid stroke="var(--border)" vertical={false} />
-          <XAxis dataKey="name" tick={AXIS} tickLine={false} axisLine={{ stroke: "var(--border)" }} />
+        <BarChart data={data} margin={{ top: 20, right: 8, left: 0, bottom: 0 }}>
+          <CartesianGrid stroke="#E2E8F0" vertical={false} />
+          <XAxis dataKey="name" tick={AXIS} tickLine={false} axisLine={{ stroke: "#CBD5E1" }} />
           <YAxis tick={AXIS} tickLine={false} axisLine={false} width={44} tickFormatter={(v: number) => `${v}x`} />
           <Tooltip {...TOOLTIP} formatter={(v: number) => `${v.toFixed(4)}x`} />
-          <ReferenceLine y={1} stroke="var(--muted-foreground)" strokeDasharray="3 3" />
-          <ReferenceLine y={row.gain} stroke="var(--shared)" strokeDasharray="4 3" label={{ value: `row gain ${row.gain.toFixed(4)}x`, position: "insideTopLeft", fill: "var(--shared)", ...LABEL }} />
-          <Bar dataKey="Speedup" fill="var(--primary)" radius={[2, 2, 0, 0]} maxBarSize={56} isAnimationActive={false}>
-            <LabelList dataKey="Speedup" position="top" formatter={(v: number) => `${v.toFixed(2)}x`} style={{ ...LABEL, fill: "var(--primary)" }} />
+          <ReferenceLine y={1} stroke="#94A3B8" strokeDasharray="3 3" />
+          <ReferenceLine
+            y={row.gain}
+            stroke="#166534"
+            strokeDasharray="4 3"
+            label={{ value: `geomean ${row.gain.toFixed(4)}x`, position: "insideTopLeft", fill: "#166534", ...LABEL }}
+          />
+          <Bar dataKey="Speedup" fill="#1E40AF" radius={[2, 2, 0, 0]} maxBarSize={54} isAnimationActive={false}>
+            <LabelList dataKey="Speedup" position="top" formatter={(v: number) => `${v.toFixed(2)}x`} style={{ ...LABEL, fill: "#1E40AF", fontWeight: 500 }} />
           </Bar>
         </BarChart>
       </ResponsiveContainer>
     );
   }
-  // Peak VRAM: a side that ran out of memory is drawn as a rose bar at the card's capacity.
   const data = row.points.map((p) => ({
     name: p.label,
     Base: p.baseFit === "OOM" ? H100_GIB : (p.baseVram ?? null),
@@ -110,9 +114,9 @@ function ChartBody({ row, view }: { row: RowResult; view: View }) {
   }));
   return (
     <ResponsiveContainer width="100%" height="100%">
-      <BarChart data={data} margin={{ top: 18, right: 8, left: 0, bottom: 0 }} barGap={2}>
-        <CartesianGrid stroke="var(--border)" vertical={false} />
-        <XAxis dataKey="name" tick={AXIS} tickLine={false} axisLine={{ stroke: "var(--border)" }} />
+      <BarChart data={data} margin={{ top: 20, right: 8, left: 0, bottom: 0 }} barGap={3}>
+        <CartesianGrid stroke="#E2E8F0" vertical={false} />
+        <XAxis dataKey="name" tick={AXIS} tickLine={false} axisLine={{ stroke: "#CBD5E1" }} />
         <YAxis tick={AXIS} tickLine={false} axisLine={false} width={44} domain={[0, 90]} ticks={[0, 20, 40, 60, 80]} />
         <Tooltip
           {...TOOLTIP}
@@ -120,10 +124,10 @@ function ChartBody({ row, view }: { row: RowResult; view: View }) {
             (name === "Base" ? item.payload?.baseOom : item.payload?.headOom) ? "OOM" : `${fmt(v)} GiB`
           }
         />
-        <ReferenceLine y={H100_GIB} stroke="var(--removed)" strokeDasharray="4 3" label={{ value: "H100 80 GiB", position: "insideBottomLeft", fill: "var(--removed)", ...LABEL }} />
+        <ReferenceLine y={H100_GIB} stroke="#991B1B" strokeDasharray="4 3" label={{ value: "H100 80 GiB limit", position: "insideBottomLeft", fill: "#991B1B", ...LABEL }} />
         <Bar dataKey="Base" radius={[2, 2, 0, 0]} isAnimationActive={false}>
           {data.map((d) => (
-            <Cell key={d.name} fill={d.baseOom ? "var(--removed)" : "var(--stock)"} fillOpacity={d.baseOom ? 0.55 : 1} />
+            <Cell key={d.name} fill={d.baseOom ? "#DC2626" : "#B8C2CE"} fillOpacity={d.baseOom ? 0.28 : 1} />
           ))}
           <LabelList
             dataKey="Base"
@@ -133,7 +137,7 @@ function ChartBody({ row, view }: { row: RowResult; view: View }) {
               const d = data[index];
               if (!d || d.Base === null) return null;
               return (
-                <text x={x + width / 2} y={y - 4} textAnchor="middle" style={LABEL} fill={d.baseOom ? "var(--removed)" : "var(--muted-foreground)"}>
+                <text x={x + width / 2} y={y - 4} textAnchor="middle" style={LABEL} fill={d.baseOom ? "#991B1B" : "#64748B"}>
                   {d.baseOom ? "OOM" : d.Base}
                 </text>
               );
@@ -142,7 +146,7 @@ function ChartBody({ row, view }: { row: RowResult; view: View }) {
         </Bar>
         <Bar dataKey="Head" radius={[2, 2, 0, 0]} isAnimationActive={false}>
           {data.map((d) => (
-            <Cell key={d.name} fill={d.headOom ? "var(--removed)" : "var(--unique)"} fillOpacity={d.headOom ? 0.55 : 1} />
+            <Cell key={d.name} fill={d.headOom ? "#DC2626" : "#1E40AF"} fillOpacity={d.headOom ? 0.28 : 1} />
           ))}
           <LabelList
             dataKey="Head"
@@ -152,7 +156,7 @@ function ChartBody({ row, view }: { row: RowResult; view: View }) {
               const d = data[index];
               if (!d || d.Head === null) return null;
               return (
-                <text x={x + width / 2} y={y - 4} textAnchor="middle" style={LABEL} fill={d.headOom ? "var(--removed)" : "var(--unique)"}>
+                <text x={x + width / 2} y={y - 4} textAnchor="middle" style={LABEL} fill={d.headOom ? "#991B1B" : "#1E40AF"}>
                   {d.headOom ? "OOM" : d.Head}
                 </text>
               );
@@ -166,70 +170,68 @@ function ChartBody({ row, view }: { row: RowResult; view: View }) {
 
 function Fit({ p }: { p: BenchmarkPoint }) {
   if (p.baseFit === "OOM" && p.headFit === "OOM") return <span className="text-removed">OOM on both</span>;
-  if (p.baseFit === "OOM") return <span className="text-unique">head-only fit, not counted</span>;
-  return <span className="text-muted-foreground">counted</span>;
+  if (p.baseFit === "OOM") return <span className="text-unique">Head-only fit (not counted)</span>;
+  return <span className="text-muted-foreground">Counted</span>;
 }
 
 function ResultTable({ row }: { row: RowResult }) {
   const gpu = row.category === "sft-step-time";
   return (
-    <div className="overflow-hidden rounded-lg border">
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b bg-card px-3 py-2 text-[11px]">
+    <div className="mt-6">
+      <div className="mb-2 flex flex-wrap items-baseline gap-x-5 gap-y-1 text-xs text-muted-foreground">
         <span className="num font-medium text-foreground">{row.row}</span>
-        <span className="num text-muted-foreground">
-          head <span className="text-foreground">{row.headCommit}</span>
-        </span>
-        <span className="num text-muted-foreground">
-          gain <span className="text-primary">{row.gain.toFixed(4)}x</span>
+        <span className="num">head {row.headCommit}</span>
+        <span className="num">
+          gain <span className="font-semibold text-primary">{row.gain.toFixed(4)}x</span>
         </span>
         <span className="num text-unique">
-          {RUN.checksPassed}/{RUN.checksTotal} checks PASS
+          {gpu ? `${RUN.checksPassed}/${RUN.checksTotal}` : "4/4"} kit checks pass
         </span>
-        <span className="num text-muted-foreground">
-          modified: {String(RUN.modified)}, kit_modified: {String(RUN.kitModified)}
+        <span className="num">
+          modified={String(RUN.modified)}, kit_modified={String(RUN.kitModified)}
         </span>
       </div>
       <div className="thin-scroll overflow-x-auto">
-        <table className="num w-full min-w-[720px] text-right text-[11px]">
-          <thead className="text-[10px] uppercase tracking-wider text-muted-foreground">
-            <tr className="border-b">
-              <th className="px-3 py-1.5 text-left font-normal">Point</th>
-              <th className="px-3 py-1.5 font-normal">Base ({row.unit})</th>
-              <th className="px-3 py-1.5 font-normal">Head ({row.unit})</th>
-              <th className="px-3 py-1.5 font-normal">Speedup</th>
+        <table className="num w-full min-w-[700px] border-y-[1.5px] border-foreground text-right text-xs">
+          <thead>
+            <tr className="border-b border-foreground/30 font-sans text-muted-foreground">
+              <th className="py-2 pr-3 text-left font-medium">Point</th>
+              <th className="px-3 py-2 font-medium">Base ({row.unit})</th>
+              <th className="px-3 py-2 font-medium">Head ({row.unit})</th>
+              <th className="px-3 py-2 font-medium">Speedup</th>
               {gpu ? (
                 <>
-                  <th className="px-3 py-1.5 font-normal">Peak VRAM, GiB</th>
-                  <th className="px-3 py-1.5 font-normal">Step-1 loss</th>
+                  <th className="px-3 py-2 font-medium">Peak VRAM (GiB)</th>
+                  <th className="px-3 py-2 font-medium">Step-1 loss</th>
                 </>
               ) : (
-                <th className="px-3 py-1.5 font-normal">Wall time, s</th>
+                <th className="px-3 py-2 font-medium">Wall time (s)</th>
               )}
-              <th className="px-3 py-1.5 text-left font-normal">Status</th>
+              <th className="py-2 pl-3 text-left font-medium">Status</th>
             </tr>
           </thead>
-          <tbody>
+          <tbody className="divide-y divide-border/70">
             {row.points.map((p) => (
-              <tr key={p.id} className="border-b last:border-b-0 hover:bg-panel-2">
-                <td className="px-3 py-1.5 text-left text-foreground">{p.label}</td>
-                <td className={cn("px-3 py-1.5", p.baseFit === "OOM" && "text-removed")}>{p.baseFit === "OOM" ? "OOM" : fmt(p.base)}</td>
-                <td className={cn("px-3 py-1.5", p.headFit === "OOM" ? "text-removed" : "text-unique")}>{p.headFit === "OOM" ? "OOM" : fmt(p.head)}</td>
-                <td className="px-3 py-1.5 text-primary">{p.speedup === undefined ? "—" : `${p.speedup.toFixed(4)}x`}</td>
+              <tr key={p.id} className="hover:bg-card/80">
+                <td className="py-2 pr-3 text-left font-medium text-foreground">{p.label}</td>
+                <td className={cn("px-3 py-2", p.baseFit === "OOM" && "text-removed")}>{p.baseFit === "OOM" ? "OOM" : fmt(p.base)}</td>
+                <td className={cn("px-3 py-2 font-medium", p.headFit === "OOM" ? "text-removed" : "text-foreground")}>{p.headFit === "OOM" ? "OOM" : fmt(p.head)}</td>
+                <td className="px-3 py-2 font-semibold text-primary">{p.speedup === undefined ? "—" : `${p.speedup.toFixed(4)}x`}</td>
                 {gpu ? (
                   <>
-                    <td className="px-3 py-1.5">
-                      {p.baseVram === undefined ? "—" : fmt(p.baseVram)} {"->"} {p.headVram === undefined ? "—" : fmt(p.headVram)}
+                    <td className="px-3 py-2 text-muted-foreground">
+                      {p.baseVram === undefined ? "—" : fmt(p.baseVram)} to {p.headVram === undefined ? "—" : fmt(p.headVram)}
                     </td>
-                    <td className="px-3 py-1.5">
-                      {p.baseLoss === undefined ? "—" : `${p.baseLoss.toFixed(4)} -> ${p.headLoss?.toFixed(4) ?? "—"}`}
+                    <td className="px-3 py-2 text-muted-foreground">
+                      {p.baseLoss === undefined ? "—" : `${p.baseLoss.toFixed(4)} / ${p.headLoss?.toFixed(4) ?? "—"}`}
                     </td>
                   </>
                 ) : (
-                  <td className="px-3 py-1.5">
-                    {fmt(p.baseTime, 3)} {"->"} {fmt(p.headTime, 3)}
+                  <td className="px-3 py-2 text-muted-foreground">
+                    {fmt(p.baseTime, 3)} to {fmt(p.headTime, 3)}
                   </td>
                 )}
-                <td className="px-3 py-1.5 text-left">
+                <td className="py-2 pl-3 text-left font-sans text-xs">
                   <Fit p={p} />
                 </td>
               </tr>
@@ -243,8 +245,8 @@ function ResultTable({ row }: { row: RowResult }) {
 
 const VIEWS: [View, string][] = [
   ["throughput", "Throughput"],
-  ["speedup", "Speedup Ratio"],
-  ["vram", "Peak VRAM"],
+  ["speedup", "Speedup ratio"],
+  ["vram", "Peak VRAM (GiB)"],
 ];
 
 function Benchmarks({ track }: { track: TrackData }) {
@@ -254,78 +256,80 @@ function Benchmarks({ track }: { track: TrackData }) {
   const mounted = useMounted();
   const row = rows[rowIdx] ?? rows[0];
   if (!row) return null;
+  const gpu = row.category === "sft-step-time";
+
   return (
-    <div className="space-y-3">
-      <div className="rounded-lg border bg-card">
-        <div className="flex flex-wrap items-center gap-2 border-b px-3 py-2">
-          <div className="flex overflow-hidden rounded-sm border text-[11px]" role="group" aria-label="Chart metric">
-            {VIEWS.map(([v, label]) => (
-              <button
-                key={v}
-                type="button"
-                aria-pressed={view === v}
-                onClick={() => setView(v)}
-                className={cn("px-2.5 py-1 transition-colors", view === v ? "bg-primary/15 text-primary" : "text-muted-foreground hover:text-foreground")}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
+    <div>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b pb-2">
+        <div className="flex items-center gap-5" role="group" aria-label="Chart view">
+          {VIEWS.filter(([v]) => v !== "vram" || gpu).map(([v, label]) => (
+            <button
+              key={v}
+              type="button"
+              aria-pressed={view === v}
+              onClick={() => setView(v)}
+              className={cn(
+                "border-b-2 pb-1 text-xs transition-colors",
+                view === v ? "border-primary font-medium text-foreground" : "border-transparent text-muted-foreground hover:text-foreground",
+              )}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
           {rows.length > 1 ? (
-            <div className="thin-scroll flex min-w-0 gap-1 overflow-x-auto" role="group" aria-label="Reference row">
+            <div className="flex items-center gap-3">
               {rows.map((r, i) => (
                 <button
                   key={r.row}
                   type="button"
-                  aria-pressed={i === rowIdx}
-                  onClick={() => setRowIdx(i)}
+                  onClick={() => {
+                    setRowIdx(i);
+                    if (r.category !== "sft-step-time" && view === "vram") setView("throughput");
+                  }}
                   className={cn(
-                    "num shrink-0 rounded-sm border px-2 py-1 text-[11px] transition-colors",
-                    i === rowIdx ? "border-primary/50 text-primary" : "text-muted-foreground hover:text-foreground",
+                    "num text-[11px] transition-colors",
+                    i === rowIdx ? "font-semibold text-primary underline underline-offset-4" : "text-muted-foreground hover:text-foreground",
                   )}
                 >
-                  {r.row}
+                  {r.category}
                 </button>
               ))}
             </div>
-          ) : (
-            <span className="num text-[11px] text-muted-foreground">{row.row}</span>
-          )}
-          <span className="ml-auto flex items-center gap-3 text-[11px] text-muted-foreground">
-            <span className="flex items-center gap-1.5">
-              <span className="size-2 rounded-[2px] bg-stock" /> Base {BASE_SHORT}
-            </span>
-            <span className="flex items-center gap-1.5">
-              <span className="size-2 rounded-[2px] bg-unique" /> Head {row.headCommit}
-            </span>
-            <span className="flex items-center gap-1.5">
-              <span className="size-2 rounded-[2px] bg-removed" /> OOM
-            </span>
+          ) : null}
+          <span className="inline-flex items-center gap-1.5">
+            <span className="inline-block size-2.5 rounded-[1px] bg-[#B8C2CE]" />
+            Base {BASE_SHORT}
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="inline-block size-2.5 rounded-[1px] bg-[#1E40AF]" />
+            Head {row.headCommit}
           </span>
         </div>
-        <div className="h-[300px] p-3" data-testid="benchmark-chart">
-          {mounted ? <ChartBody row={row} view={view} /> : null}
-        </div>
-        <p className="border-t px-3 py-1.5 text-[11px] text-muted-foreground">
-          {view === "throughput"
-            ? `${row.unit}, higher is better. A missing bar is a side that ran out of memory.`
-            : view === "speedup"
-              ? "Head over base at each counted point. Head-only fits have no ratio and are not counted toward the row gain."
-              : "Peak VRAM per point. A rose bar at the 80 GiB line is a side that ran out of memory."}
-        </p>
       </div>
-      {rows.map((r) => (
-        <ResultTable key={r.row} row={r} />
-      ))}
+
+      <div className="mt-4 h-[290px]" data-testid="benchmark-chart">
+        {mounted ? <ChartBody row={row} view={view} /> : null}
+      </div>
+
+      <p className="mt-2 text-xs text-muted-foreground">
+        {view === "throughput"
+          ? `${row.unit}, higher is better. Missing base bars at 8k or 16k indicate base OOM on 80 GiB H100.`
+          : view === "speedup"
+            ? "Per-point head/base ratio over points both sides fit. Dashed line marks the row's geometric mean."
+            : "Peak allocated memory (GiB). Faded crimson bars at 80 GiB mark out-of-memory points."}
+      </p>
+
+      <ResultTable row={row} />
     </div>
   );
 }
 
 function Command({ text }: { text: string }) {
   return (
-    <div className="flex items-start gap-2 rounded-md border bg-background px-3 py-2">
-      <span className="num select-none text-[11px] leading-5 text-muted-foreground">$</span>
-      <code className="num min-w-0 flex-1 break-all text-[11px] leading-5 text-foreground">{text}</code>
+    <div className="flex items-center gap-2 rounded-sm border bg-card px-3 py-2">
+      <code className="num min-w-0 flex-1 overflow-x-auto text-xs text-foreground">{text}</code>
       <CopyButton text={text} label="Copy" className="shrink-0" />
     </div>
   );
@@ -333,36 +337,36 @@ function Command({ text }: { text: string }) {
 
 export function Writeup({ track }: { track: TrackData }) {
   return (
-    <div className="space-y-10">
-      <Section id="summary" title="Executive summary" aside={<span className="num">{track.trackId} / {track.branch}</span>}>
+    <div className="space-y-14">
+      <section id="summary" className="scroll-mt-20">
         <KpiStrip kpis={track.kpis} />
-      </Section>
+      </section>
 
-      <Section id="benchmarks" title="Benchmarks" aside={<span className="num">3 repeats per side, seed 42, base {BASE_SHORT}</span>}>
+      <Section id="benchmarks" title="Benchmarks" aside={`3 interleaved repeats per side · seed 42 · base ${BASE_SHORT}`}>
         <Benchmarks track={track} />
       </Section>
 
-      <Section id="attribution" title="Unique vs shared attribution" aside="Each optimization is credited once across the seven tracks.">
-        <div className="overflow-hidden rounded-lg border">
-          <table className="w-full text-left text-xs">
-            <thead className="num text-[10px] uppercase tracking-wider text-muted-foreground">
-              <tr className="border-b bg-card">
-                <th className="px-3 py-1.5 font-normal">Component</th>
-                <th className="px-3 py-1.5 font-normal">Status</th>
-                <th className="hidden px-3 py-1.5 font-normal sm:table-cell">Credit</th>
+      <Section id="attribution" title="Unique vs. shared attribution" aside="Each shared component is credited once across tracks.">
+        <div className="overflow-x-auto">
+          <table className="w-full border-y-[1.5px] border-foreground text-left text-[13px]">
+            <thead>
+              <tr className="border-b border-foreground/30 text-xs text-muted-foreground">
+                <th className="py-2 pr-4 font-medium">Component</th>
+                <th className="px-4 py-2 font-medium">Scope</th>
+                <th className="hidden py-2 pl-4 font-medium sm:table-cell">Credit</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody className="divide-y divide-border/70">
               {track.attribution.map((a) => (
-                <tr key={a.component} className="border-b last:border-b-0">
-                  <td className="px-3 py-1.5">
+                <tr key={a.component}>
+                  <td className="py-2.5 pr-4 text-foreground">
                     {a.component}
-                    <span className="mt-0.5 block text-[11px] text-muted-foreground sm:hidden">{a.credit}</span>
+                    <span className="mt-0.5 block text-xs text-muted-foreground sm:hidden">{a.credit}</span>
                   </td>
-                  <td className="px-3 py-1.5">
-                    <BadgePill badge={a.badge} />
+                  <td className="px-4 py-2.5">
+                    <BadgePill badge={a.badge} short />
                   </td>
-                  <td className="hidden px-3 py-1.5 text-muted-foreground sm:table-cell">{a.credit}</td>
+                  <td className="hidden py-2.5 pl-4 text-muted-foreground sm:table-cell">{a.credit}</td>
                 </tr>
               ))}
             </tbody>
@@ -371,38 +375,36 @@ export function Writeup({ track }: { track: TrackData }) {
       </Section>
 
       <Section id="reproduce" title="How to reproduce">
-        <div className="grid gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-          <div className="space-y-2">
+        <div className="grid gap-10 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+          <div className="space-y-2.5">
             {track.reproduce.commands.map((c) => (
               <Command key={c} text={c} />
             ))}
-            <dl className="num grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 pt-2 text-[11px]">
+            <dl className="grid grid-cols-[110px_minmax(0,1fr)] gap-x-4 gap-y-2 pt-3 text-xs">
               <dt className="text-muted-foreground">Container</dt>
-              <dd className="break-all">{CONTAINER}</dd>
+              <dd className="num break-all text-foreground">{CONTAINER}</dd>
               <dt className="text-muted-foreground">Base commit</dt>
-              <dd className="break-all">{BASE_COMMIT}</dd>
+              <dd className="num break-all text-foreground">{BASE_COMMIT}</dd>
               <dt className="text-muted-foreground">Branch</dt>
-              <dd>
-                <a className="text-primary hover:underline" href={`${REPO_URL}/tree/${track.branch}`} target="_blank" rel="noreferrer">
+              <dd className="num">
+                <a className="text-primary hover:underline underline-offset-4" href={`${REPO_URL}/tree/${track.branch}`} target="_blank" rel="noreferrer">
                   James-Begin/halo@{track.branch}
                 </a>
               </dd>
               <dt className="text-muted-foreground">Hardware</dt>
-              <dd>{track.reproduce.hardware}</dd>
-              <dt className="text-muted-foreground">Repeats / seed</dt>
-              <dd>3 per side / 42</dd>
+              <dd className="text-foreground">{track.reproduce.hardware}</dd>
               <dt className="text-muted-foreground">Cold start</dt>
-              <dd>{track.reproduce.coldStart}</dd>
+              <dd className="text-foreground">{track.reproduce.coldStart}</dd>
             </dl>
           </div>
-          <div className="overflow-hidden rounded-lg border">
-            <div className="num border-b bg-card px-3 py-1.5 text-[10px] uppercase tracking-wider text-muted-foreground">Exact package versions</div>
-            <table className="num w-full text-[11px]">
-              <tbody>
+          <div>
+            <h3 className="mb-2 text-xs font-semibold text-foreground">Container package versions</h3>
+            <table className="num w-full border-y-[1.5px] border-foreground text-xs">
+              <tbody className="divide-y divide-border/70">
                 {PACKAGE_VERSIONS.map(([name, version]) => (
-                  <tr key={name} className="border-b last:border-b-0">
-                    <td className="px-3 py-1 text-muted-foreground">{name}</td>
-                    <td className="px-3 py-1 text-right">{version}</td>
+                  <tr key={name}>
+                    <td className="py-1.5 font-sans text-muted-foreground">{name}</td>
+                    <td className="py-1.5 text-right text-foreground">{version}</td>
                   </tr>
                 ))}
               </tbody>
@@ -412,44 +414,48 @@ export function Writeup({ track }: { track: TrackData }) {
       </Section>
 
       <Section id="limits" title="Limits & fallbacks">
-        <div className="grid gap-4 md:grid-cols-2">
-          {(
-            [
-              ["Limits", track.limits],
-              ["Fallbacks", track.fallbacks],
-            ] as const
-          ).map(([title, items]) => (
-            <div key={title} className="rounded-lg border bg-card p-3">
-              <h3 className="num mb-2 text-[10px] uppercase tracking-widest text-muted-foreground">{title}</h3>
-              <ul className="space-y-1.5 text-xs leading-5">
-                {items.map((x) => (
-                  <li key={x} className="flex gap-2">
-                    <span className="mt-2 size-1 shrink-0 rounded-full bg-muted-foreground" />
-                    {x}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
+        <div className="grid gap-10 md:grid-cols-2">
+          <div>
+            <h3 className="mb-2.5 text-sm font-semibold text-foreground">Limits</h3>
+            <ul className="space-y-2 text-[14px] leading-relaxed text-foreground/85">
+              {track.limits.map((x) => (
+                <li key={x} className="flex gap-2.5">
+                  <span className="mt-2.5 size-1 shrink-0 rounded-full bg-foreground/40" aria-hidden />
+                  <span>{x}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <h3 className="mb-2.5 text-sm font-semibold text-foreground">Fallbacks</h3>
+            <ul className="space-y-2 text-[14px] leading-relaxed text-foreground/85">
+              {track.fallbacks.map((x) => (
+                <li key={x} className="flex gap-2.5">
+                  <span className="mt-2.5 size-1 shrink-0 rounded-full bg-foreground/40" aria-hidden />
+                  <span>{x}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
       </Section>
 
       <Section id="platforms" title="Platforms used">
-        <div className="overflow-hidden rounded-lg border">
-          <table className="w-full text-left text-xs">
-            <thead className="num text-[10px] uppercase tracking-wider text-muted-foreground">
-              <tr className="border-b bg-card">
-                <th className="px-3 py-1.5 font-normal">Platform</th>
-                <th className="px-3 py-1.5 font-normal">Product</th>
-                <th className="px-3 py-1.5 font-normal">Used for</th>
+        <div className="overflow-x-auto">
+          <table className="w-full border-y-[1.5px] border-foreground text-left text-[13px]">
+            <thead>
+              <tr className="border-b border-foreground/30 text-xs text-muted-foreground">
+                <th className="py-2 pr-4 font-medium">Platform</th>
+                <th className="px-4 py-2 font-medium">Product</th>
+                <th className="py-2 pl-4 font-medium">What ran there</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody className="divide-y divide-border/70">
               {PLATFORMS.map((p) => (
-                <tr key={p.platform} className="border-b last:border-b-0">
-                  <td className="px-3 py-1.5 font-medium">{p.platform}</td>
-                  <td className="num px-3 py-1.5 text-[11px]">{p.use}</td>
-                  <td className="px-3 py-1.5 text-muted-foreground">{p.scope}</td>
+                <tr key={p.platform}>
+                  <td className="py-2.5 pr-4 font-medium text-foreground">{p.platform}</td>
+                  <td className="px-4 py-2.5 text-foreground/85">{p.use}</td>
+                  <td className="py-2.5 pl-4 text-muted-foreground">{p.scope}</td>
                 </tr>
               ))}
             </tbody>

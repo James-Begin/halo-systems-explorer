@@ -3,37 +3,50 @@ import { useState, type ReactNode } from "react";
 import type { Badge } from "@/data/types";
 import { cn } from "@/lib/utils";
 
-export const BADGE_CLASS: Record<Badge, string> = {
-  UNIQUE: "border-unique/40 bg-unique/10 text-unique",
-  SHARED: "border-shared/40 bg-shared/10 text-shared",
-  STOCK: "border-stock/50 bg-stock/10 text-stock",
+export const BADGE_LABEL: Record<Badge, string> = {
+  UNIQUE: "Track-specific",
+  SHARED: "Shared core",
+  STOCK: "Base Halo",
+};
+
+export const BADGE_TEXT: Record<Badge, string> = {
+  UNIQUE: "text-unique",
+  SHARED: "text-shared",
+  STOCK: "text-muted-foreground",
 };
 
 export const BADGE_BAR: Record<Badge, string> = {
   UNIQUE: "bg-unique",
   SHARED: "bg-shared",
-  STOCK: "bg-stock",
+  STOCK: "bg-stock/60",
 };
 
-export function BadgePill({ badge, className }: { badge: Badge; className?: string }) {
+/** Quiet editorial status label: a 6px dot and plain sentence-case words, never a shouting pill. */
+export function BadgePill({ badge, short = false, className }: { badge: Badge; short?: boolean; className?: string }) {
+  const label = short ? (badge === "UNIQUE" ? "Unique" : badge === "SHARED" ? "Shared" : "Base") : BADGE_LABEL[badge];
   return (
-    <span
-      className={cn(
-        "num inline-flex h-[18px] shrink-0 items-center rounded-sm border px-1.5 text-[10px] font-medium tracking-wider",
-        BADGE_CLASS[badge],
-        className,
-      )}
-    >
-      {badge}
+    <span className={cn("inline-flex shrink-0 items-center gap-1.5 text-xs font-medium", BADGE_TEXT[badge], className)}>
+      <span className={cn("size-1.5 rounded-full", BADGE_BAR[badge])} aria-hidden />
+      {label}
     </span>
   );
 }
 
-export function Section({ id, title, aside, children }: { id: string; title: string; aside?: ReactNode; children: ReactNode }) {
+export function Section({
+  id,
+  title,
+  aside,
+  children,
+}: {
+  id: string;
+  title: string;
+  aside?: ReactNode;
+  children: ReactNode;
+}) {
   return (
-    <section id={id} className="scroll-mt-28">
-      <div className="mb-3 flex flex-wrap items-end justify-between gap-2 border-b pb-2">
-        <h2 className="text-[15px] font-semibold tracking-tight">{title}</h2>
+    <section id={id} className="scroll-mt-20">
+      <div className="mb-5 flex flex-wrap items-baseline justify-between gap-2 border-b border-foreground/20 pb-2">
+        <h2 className="font-serif-display text-[22px] font-semibold leading-7 tracking-[-0.01em] text-foreground">{title}</h2>
         {aside ? <div className="text-xs text-muted-foreground">{aside}</div> : null}
       </div>
       {children}
@@ -55,7 +68,7 @@ export function CopyButton({ text, label, className }: { text: string; label: st
         });
       }}
       className={cn(
-        "inline-flex h-6 items-center gap-1 rounded-sm border px-1.5 text-[11px] text-muted-foreground transition-colors hover:border-primary/60 hover:text-foreground",
+        "inline-flex h-7 items-center gap-1.5 rounded-sm border bg-background px-2 text-xs text-muted-foreground transition-colors hover:border-foreground/40 hover:text-foreground",
         className,
       )}
     >
