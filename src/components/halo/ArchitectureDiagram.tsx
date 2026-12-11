@@ -122,7 +122,7 @@ function InklingSchematic({ activeId, onSelect }: { activeId?: string; onSelect:
       </text>
       <Block id="data-upstream" x={16} y={26} w={156} h={42} title="UltraChat packed" sub="<= 65,536 tok" badge="STOCK" selected={activeId === "data-upstream"} onSelect={onSelect} />
       <Block id="module-walks" x={188} y={26} w={162} h={42} title="Flat module walks" sub="module_walks.py" metric="+3.2%" badge="SHARED" selected={activeId === "module-walks"} onSelect={onSelect} />
-      <Block id="cached-launch" x={366} y={26} w={158} h={42} title="@cached_launch" sub="11.4 -> 8.9 us" metric="+3.5-5.2%" badge="UNIQUE" selected={activeId === "cached-launch"} onSelect={onSelect} />
+      <Block id="cached-launch" x={366} y={26} w={158} h={42} title="@cached_launch" sub="11.4 -> 8.9 us" metric="+5.2%" badge="UNIQUE" selected={activeId === "cached-launch"} onSelect={onSelect} />
       <Wire d="M172 47 L186 47" />
       <Wire d="M350 47 L364 47" dashed />
       <Wire d="M269 68 L269 92" />
@@ -222,14 +222,14 @@ function MetaSchematic({ activeId, onSelect }: { activeId?: string; onSelect: (i
       {/* 3:1 Sliding RoPE / Full NoPE cadence strip */}
       <g aria-label="3 to 1 Sliding RoPE to Full NoPE layer cadence">
         {[0, 1, 2, 3].map((i) => (
-          <g key={i} transform={`translate(${332 + i * 44}, 99)`}>
+          <g key={i} transform={`translate(${310 + i * 44}, 99)`}>
             <rect width={40} height={16} rx={2} fill={i === 3 ? "#EEF3FF" : "#F1F5F9"} stroke={i === 3 ? "#1E40AF" : "#CBD5E1"} strokeWidth={0.9} />
             <text x={20} y={11.5} textAnchor="middle" fontSize={8.5} fill={i === 3 ? "#1E40AF" : "#475569"} fontFamily="var(--font-mono)">
               {i === 3 ? "NoPE" : "S2k"}
             </text>
           </g>
         ))}
-        <text x={516} y={110} textAnchor="end" fontSize={8.5} fill="#64748B" fontFamily="var(--font-mono)">
+        <text x={512} y={110} textAnchor="end" fontSize={9} fill="#64748B" fontFamily="var(--font-mono)">
           x13
         </text>
       </g>
