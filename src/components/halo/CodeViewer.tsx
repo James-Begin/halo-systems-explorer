@@ -192,6 +192,9 @@ export function CodeViewer({ branch, files, focusPattern, syncToken }: Props) {
     const ranges = file.highlightedRanges;
     if (!ranges.length) return anchor || 1;
     if (!anchor) return file.focusLine;
+    for (const [a, b] of ranges) {
+      if (anchor >= a && anchor <= b) return anchor;
+    }
     let best = file.focusLine;
     let dist = Infinity;
     for (const [a] of ranges) {

@@ -11,7 +11,7 @@ export function TrackPage({ id }: { id: string }) {
         <h1 className="text-lg font-semibold tracking-tight">{track.model}</h1>
         <span className="num text-sm text-primary">{track.headline}</span>
         <span className="num text-[11px] text-muted-foreground">
-          {track.trackId} / {track.branch} / base {BASE_SHORT} / {track.setup}
+          {track.trackId} / {track.branch} / base {BASE_SHORT} / {track.setup} / Team lead: @James-Begin
         </span>
       </div>
       <Explorer key={track.id} track={track} />

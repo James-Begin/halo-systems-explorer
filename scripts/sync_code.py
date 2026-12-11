@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""Sync the explorer's source files and diffs from GitHub.
+"""Sync the explorer's source files and diffs from a local or remote Halo repository.
 
 Reads every "<branch>:<filepath>" key in src/data/codeFiles.ts, then for each one writes
 public/code/<branch>/<file>.json holding the verbatim file at the branch tip, its unified diff
-against the base commit, the changed line ranges and the first changed line. A branch that is not
-on the remote falls back to the base commit's copy under public/code/_base/ (synced: false).
+against BASE, the changed line ranges, and the first changed line.
 
-Usage: python3 scripts/sync_code.py [--repo-dir DIR] [--no-fetch]
+Usage: python3 scripts/sync_code.py [--repo-dir DIR] [--repo-url URL] [--no-fetch]
 """
 import argparse
 import json
 import re
+import shutil
 import subprocess
 from pathlib import Path
 
@@ -56,13 +56,18 @@ def language(path):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--repo-dir", default="/tmp/halo-sync")
+    ap.add_argument("--repo-url", default=REPO)
     ap.add_argument("--no-fetch", action="store_true", help="use the clone as it is")
     args = ap.parse_args()
     repo = Path(args.repo_dir)
     if not (repo / ".git").exists():
-        subprocess.run(["git", "clone", "--filter=blob:none", "--no-checkout", REPO, str(repo)], check=True)
+        subprocess.run(["git", "clone", "--filter=blob:none", "--no-checkout", args.repo_url, str(repo)], check=True)
     elif not args.no_fetch:
         git(repo, "fetch", "--prune", "origin")
+
+    if OUT.exists():
+        shutil.rmtree(OUT)
+    OUT.mkdir(parents=True, exist_ok=True)
 
     keys = re.findall(r'^\s*"([\w.\-/]+):([^"]+)":', (ROOT / "src/data/codeFiles.ts").read_text(), re.M)
     index, missing = {}, []
@@ -97,6 +102,8 @@ def main():
     print(f"{len(index)} files written, {synced} from their branch, {len(index) - synced} from base {BASE[:8]}")
     for key in missing:
         print(f"MISSING on remote: {key}")
+    if missing:
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":

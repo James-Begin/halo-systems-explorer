@@ -1,274 +1,402 @@
 {
+ "opt-inkling-gpu:halo/data/collators/packing.py": {
+  "url": "/code/opt-inkling-gpu/halo__data__collators__packing.py.json",
+  "synced": true
+ },
+ "opt-inkling-gpu:halo/trainers/loop/module_walks.py": {
+  "url": "/code/opt-inkling-gpu/halo__trainers__loop__module_walks.py.json",
+  "synced": true
+ },
+ "opt-inkling-gpu:halo/trainers/distributed_trainer.py": {
+  "url": "/code/opt-inkling-gpu/halo__trainers__distributed_trainer.py.json",
+  "synced": true
+ },
+ "opt-inkling-gpu:halo/kernels/triton_launch.py": {
+  "url": "/code/opt-inkling-gpu/halo__kernels__triton_launch.py.json",
+  "synced": true
+ },
+ "opt-inkling-gpu:halo/kernels/fused_inkling2.py": {
+  "url": "/code/opt-inkling-gpu/halo__kernels__fused_inkling2.py.json",
+  "synced": true
+ },
  "opt-inkling-gpu:halo/models/families/inkling2.py": {
-  "url": "/code/_base/halo__models__families__inkling2.py.json",
-  "synced": false
+  "url": "/code/opt-inkling-gpu/halo__models__families__inkling2.py.json",
+  "synced": true
+ },
+ "opt-inkling-gpu:halo/kernels/fused_lora.py": {
+  "url": "/code/opt-inkling-gpu/halo__kernels__fused_lora.py.json",
+  "synced": true
+ },
+ "opt-inkling-gpu:halo/kernels/inkling2_flash_attn.py": {
+  "url": "/code/opt-inkling-gpu/halo__kernels__inkling2_flash_attn.py.json",
+  "synced": true
  },
  "opt-inkling-gpu:halo/models/attention/inkling2_relative_flex.py": {
-  "url": "/code/_base/halo__models__attention__inkling2_relative_flex.py.json",
-  "synced": false
- },
- "opt-inkling-gpu:halo/models/peft_adapters.py": {
-  "url": "/code/_base/halo__models__peft_adapters.py.json",
-  "synced": false
- },
- "opt-inkling-gpu:halo/kernels/moe_route_sort.py": {
-  "url": "/code/_base/halo__kernels__moe_route_sort.py.json",
-  "synced": false
+  "url": "/code/opt-inkling-gpu/halo__models__attention__inkling2_relative_flex.py.json",
+  "synced": true
  },
  "opt-inkling-gpu:halo/kernels/fused_glu.py": {
-  "url": "/code/_base/halo__kernels__fused_glu.py.json",
-  "synced": false
+  "url": "/code/opt-inkling-gpu/halo__kernels__fused_glu.py.json",
+  "synced": true
  },
- "opt-inkling-gpu:halo/kernels/gated_residual.py": {
-  "url": "/code/_base/halo__kernels__gated_residual.py.json",
-  "synced": false
+ "opt-inkling-gpu:halo/distributed/expert_parallel/families/inkling2.py": {
+  "url": "/code/opt-inkling-gpu/halo__distributed__expert_parallel__families__inkling2.py.json",
+  "synced": true
  },
- "opt-inkling-gpu:halo/kernels/jit_cache.py": {
-  "url": "/code/_base/halo__kernels__jit_cache.py.json",
-  "synced": false
+ "opt-inkling-gpu:halo/kernels/moe_route_sort.py": {
+  "url": "/code/opt-inkling-gpu/halo__kernels__moe_route_sort.py.json",
+  "synced": true
  },
- "opt-inkling-gpu:halo/kernels/hub_kernel_dispatch.py": {
-  "url": "/code/_base/halo__kernels__hub_kernel_dispatch.py.json",
-  "synced": false
+ "opt-inkling-gpu:halo/kernels/moe_permute.py": {
+  "url": "/code/opt-inkling-gpu/halo__kernels__moe_permute.py.json",
+  "synced": true
  },
  "opt-inkling-gpu:halo/model_loading/liger/cross_entropy.py": {
-  "url": "/code/_base/halo__model_loading__liger__cross_entropy.py.json",
-  "synced": false
+  "url": "/code/opt-inkling-gpu/halo__model_loading__liger__cross_entropy.py.json",
+  "synced": true
  },
- "opt-inkling-gpu:halo/models/head_transform.py": {
-  "url": "/code/_base/halo__models__head_transform.py.json",
-  "synced": false
- },
- "opt-inkling-gpu:halo/trainers/head_projection.py": {
-  "url": "/code/_base/halo__trainers__head_projection.py.json",
-  "synced": false
+ "opt-inkling-gpu:halo/trainers/sft.py": {
+  "url": "/code/opt-inkling-gpu/halo__trainers__sft.py.json",
+  "synced": true
  },
  "opt-inkling-gpu:halo/optimizers/adamw_bf16.py": {
-  "url": "/code/_base/halo__optimizers__adamw_bf16.py.json",
-  "synced": false
+  "url": "/code/opt-inkling-gpu/halo__optimizers__adamw_bf16.py.json",
+  "synced": true
  },
  "opt-inkling-gpu:halo/trainers/parallelism/grad_clipping.py": {
-  "url": "/code/_base/halo__trainers__parallelism__grad_clipping.py.json",
-  "synced": false
+  "url": "/code/opt-inkling-gpu/halo__trainers__parallelism__grad_clipping.py.json",
+  "synced": true
  },
- "opt-meta-gpu:halo/model_loading/liger/fused_modules.py": {
-  "url": "/code/_base/halo__model_loading__liger__fused_modules.py.json",
-  "synced": false
+ "opt-meta-gpu:halo/data/collators/packing.py": {
+  "url": "/code/opt-meta-gpu/halo__data__collators__packing.py.json",
+  "synced": true
  },
- "opt-meta-gpu:halo/model_loading/liger/family_specs.py": {
-  "url": "/code/_base/halo__model_loading__liger__family_specs.py.json",
-  "synced": false
+ "opt-meta-gpu:halo/trainers/loop/module_walks.py": {
+  "url": "/code/opt-meta-gpu/halo__trainers__loop__module_walks.py.json",
+  "synced": true
  },
- "opt-meta-gpu:halo/models/peft_adapters.py": {
-  "url": "/code/_base/halo__models__peft_adapters.py.json",
-  "synced": false
+ "opt-meta-gpu:halo/trainers/distributed_trainer.py": {
+  "url": "/code/opt-meta-gpu/halo__trainers__distributed_trainer.py.json",
+  "synced": true
  },
- "opt-meta-gpu:halo/models/attention/remote_flash_attention.py": {
-  "url": "/code/_base/halo__models__attention__remote_flash_attention.py.json",
-  "synced": false
+ "opt-meta-gpu:halo/kernels/triton_launch.py": {
+  "url": "/code/opt-meta-gpu/halo__kernels__triton_launch.py.json",
+  "synced": true
  },
- "opt-meta-gpu:halo/models/attention/selection.py": {
-  "url": "/code/_base/halo__models__attention__selection.py.json",
-  "synced": false
+ "opt-meta-gpu:halo/kernels/fused_muse_glimmer.py": {
+  "url": "/code/opt-meta-gpu/halo__kernels__fused_muse_glimmer.py.json",
+  "synced": true
  },
- "opt-meta-gpu:halo/kernels/gated_residual.py": {
-  "url": "/code/_base/halo__kernels__gated_residual.py.json",
-  "synced": false
+ "opt-meta-gpu:halo/models/families/muse_glimmer.py": {
+  "url": "/code/opt-meta-gpu/halo__models__families__muse_glimmer.py.json",
+  "synced": true
+ },
+ "opt-meta-gpu:halo/kernels/fused_lora.py": {
+  "url": "/code/opt-meta-gpu/halo__kernels__fused_lora.py.json",
+  "synced": true
+ },
+ "opt-meta-gpu:halo/kernels/qk_norm_rope.py": {
+  "url": "/code/opt-meta-gpu/halo__kernels__qk_norm_rope.py.json",
+  "synced": true
+ },
+ "opt-meta-gpu:halo/models/attention/fa3_launch.py": {
+  "url": "/code/opt-meta-gpu/halo__models__attention__fa3_launch.py.json",
+  "synced": true
+ },
+ "opt-meta-gpu:halo/models/attention/backend_setup.py": {
+  "url": "/code/opt-meta-gpu/halo__models__attention__backend_setup.py.json",
+  "synced": true
  },
  "opt-meta-gpu:halo/kernels/fused_glu.py": {
-  "url": "/code/_base/halo__kernels__fused_glu.py.json",
-  "synced": false
- },
- "opt-meta-gpu:halo/kernels/jit_cache.py": {
-  "url": "/code/_base/halo__kernels__jit_cache.py.json",
-  "synced": false
- },
- "opt-meta-gpu:halo/kernels/hub_kernel_dispatch.py": {
-  "url": "/code/_base/halo__kernels__hub_kernel_dispatch.py.json",
-  "synced": false
- },
- "opt-meta-gpu:halo/model_loading/liger/cross_entropy.py": {
-  "url": "/code/_base/halo__model_loading__liger__cross_entropy.py.json",
-  "synced": false
+  "url": "/code/opt-meta-gpu/halo__kernels__fused_glu.py.json",
+  "synced": true
  },
  "opt-meta-gpu:halo/models/head_transform.py": {
-  "url": "/code/_base/halo__models__head_transform.py.json",
-  "synced": false
+  "url": "/code/opt-meta-gpu/halo__models__head_transform.py.json",
+  "synced": true
  },
- "opt-meta-gpu:halo/trainers/head_projection.py": {
-  "url": "/code/_base/halo__trainers__head_projection.py.json",
-  "synced": false
+ "opt-meta-gpu:halo/model_loading/liger/cross_entropy.py": {
+  "url": "/code/opt-meta-gpu/halo__model_loading__liger__cross_entropy.py.json",
+  "synced": true
+ },
+ "opt-meta-gpu:halo/trainers/sft.py": {
+  "url": "/code/opt-meta-gpu/halo__trainers__sft.py.json",
+  "synced": true
  },
  "opt-meta-gpu:halo/optimizers/adamw_bf16.py": {
-  "url": "/code/_base/halo__optimizers__adamw_bf16.py.json",
-  "synced": false
+  "url": "/code/opt-meta-gpu/halo__optimizers__adamw_bf16.py.json",
+  "synced": true
  },
  "opt-meta-gpu:halo/trainers/parallelism/grad_clipping.py": {
-  "url": "/code/_base/halo__trainers__parallelism__grad_clipping.py.json",
-  "synced": false
+  "url": "/code/opt-meta-gpu/halo__trainers__parallelism__grad_clipping.py.json",
+  "synced": true
  },
- "opt-hf-gpu:halo/model_loading/liger/fused_modules.py": {
-  "url": "/code/_base/halo__model_loading__liger__fused_modules.py.json",
-  "synced": false
+ "opt-hf-gpu:halo/data/sources/parquet_pages.py": {
+  "url": "/code/opt-hf-gpu/halo__data__sources__parquet_pages.py.json",
+  "synced": true
  },
- "opt-hf-gpu:halo/models/attention/remote_flash_attention.py": {
-  "url": "/code/_base/halo__models__attention__remote_flash_attention.py.json",
-  "synced": false
+ "opt-hf-gpu:halo/data/preprocessed/parquet_text.py": {
+  "url": "/code/opt-hf-gpu/halo__data__preprocessed__parquet_text.py.json",
+  "synced": true
  },
- "opt-hf-gpu:halo/models/attention/selection.py": {
-  "url": "/code/_base/halo__models__attention__selection.py.json",
-  "synced": false
- },
- "opt-hf-gpu:halo/kernels/fused_glu.py": {
-  "url": "/code/_base/halo__kernels__fused_glu.py.json",
-  "synced": false
- },
- "opt-hf-gpu:halo/kernels/jit_cache.py": {
-  "url": "/code/_base/halo__kernels__jit_cache.py.json",
-  "synced": false
- },
- "opt-hf-gpu:halo/kernels/hub_kernel_dispatch.py": {
-  "url": "/code/_base/halo__kernels__hub_kernel_dispatch.py.json",
-  "synced": false
- },
- "opt-hf-gpu:halo/model_loading/liger/cross_entropy.py": {
-  "url": "/code/_base/halo__model_loading__liger__cross_entropy.py.json",
-  "synced": false
- },
- "opt-hf-gpu:halo/models/head_transform.py": {
-  "url": "/code/_base/halo__models__head_transform.py.json",
-  "synced": false
- },
- "opt-hf-gpu:halo/trainers/head_projection.py": {
-  "url": "/code/_base/halo__trainers__head_projection.py.json",
-  "synced": false
- },
- "opt-hf-gpu:halo/optimizers/adamw_bf16.py": {
-  "url": "/code/_base/halo__optimizers__adamw_bf16.py.json",
-  "synced": false
- },
- "opt-hf-gpu:halo/trainers/parallelism/grad_clipping.py": {
-  "url": "/code/_base/halo__trainers__parallelism__grad_clipping.py.json",
-  "synced": false
- },
- "opt-hf-gpu:scripts/benchmarks/reference/preparation.py": {
-  "url": "/code/_base/scripts__benchmarks__reference__preparation.py.json",
-  "synced": false
- },
- "opt-hf-gpu:halo/data/pipeline/coordinated_map.py": {
-  "url": "/code/_base/halo__data__pipeline__coordinated_map.py.json",
-  "synced": false
+ "opt-hf-gpu:halo/model_loading/tokenizer_file.py": {
+  "url": "/code/opt-hf-gpu/halo__model_loading__tokenizer_file.py.json",
+  "synced": true
  },
  "opt-hf-gpu:halo/model_loading/tokenizer_backend.py": {
-  "url": "/code/_base/halo__model_loading__tokenizer_backend.py.json",
-  "synced": false
+  "url": "/code/opt-hf-gpu/halo__model_loading__tokenizer_backend.py.json",
+  "synced": true
  },
- "opt-hf-gpu:halo/data/preprocessed/tokenization.py": {
-  "url": "/code/_base/halo__data__preprocessed__tokenization.py.json",
-  "synced": false
+ "opt-hf-gpu:halo/kernels/launch_library.py": {
+  "url": "/code/opt-hf-gpu/halo__kernels__launch_library.py.json",
+  "synced": true
  },
- "opt-hf-gpu:halo/data/collators/packing.py": {
-  "url": "/code/_base/halo__data__collators__packing.py.json",
-  "synced": false
+ "opt-hf-gpu:halo/model_loading/csrc/byte_level_bpe.c": {
+  "url": "/code/opt-hf-gpu/halo__model_loading__csrc__byte_level_bpe.c.json",
+  "synced": true
  },
- "opt-hf-gpu:halo/data/pipeline/column_retyping.py": {
-  "url": "/code/_base/halo__data__pipeline__column_retyping.py.json",
-  "synced": false
+ "opt-hf-gpu:halo/model_loading/byte_level_bpe.py": {
+  "url": "/code/opt-hf-gpu/halo__model_loading__byte_level_bpe.py.json",
+  "synced": true
  },
- "work-next:scripts/benchmarks/reference/preparation.py": {
-  "url": "/code/_base/scripts__benchmarks__reference__preparation.py.json",
-  "synced": false
+ "opt-hf-gpu:halo/model_loading/csrc/generate_unicode_classes.py": {
+  "url": "/code/opt-hf-gpu/halo__model_loading__csrc__generate_unicode_classes.py.json",
+  "synced": true
  },
- "work-next:halo/data/pipeline/coordinated_map.py": {
-  "url": "/code/_base/halo__data__pipeline__coordinated_map.py.json",
-  "synced": false
+ "opt-hf-gpu:halo/data/pipeline/csrc/document_packing.c": {
+  "url": "/code/opt-hf-gpu/halo__data__pipeline__csrc__document_packing.c.json",
+  "synced": true
+ },
+ "opt-hf-gpu:halo/data/pipeline/document_packing.py": {
+  "url": "/code/opt-hf-gpu/halo__data__pipeline__document_packing.py.json",
+  "synced": true
+ },
+ "opt-hf-gpu:halo/data/pipeline/coordinated_map.py": {
+  "url": "/code/opt-hf-gpu/halo__data__pipeline__coordinated_map.py.json",
+  "synced": true
+ },
+ "opt-hf-gpu:halo/trainers/loop/module_walks.py": {
+  "url": "/code/opt-hf-gpu/halo__trainers__loop__module_walks.py.json",
+  "synced": true
+ },
+ "opt-hf-gpu:halo/trainers/distributed_trainer.py": {
+  "url": "/code/opt-hf-gpu/halo__trainers__distributed_trainer.py.json",
+  "synced": true
+ },
+ "opt-hf-gpu:halo/models/families/qwen3.py": {
+  "url": "/code/opt-hf-gpu/halo__models__families__qwen3.py.json",
+  "synced": true
+ },
+ "opt-hf-gpu:halo/kernels/qk_norm_rope.py": {
+  "url": "/code/opt-hf-gpu/halo__kernels__qk_norm_rope.py.json",
+  "synced": true
+ },
+ "opt-hf-gpu:halo/models/attention/fa3_launch.py": {
+  "url": "/code/opt-hf-gpu/halo__models__attention__fa3_launch.py.json",
+  "synced": true
+ },
+ "opt-hf-gpu:halo/models/attention/backend_setup.py": {
+  "url": "/code/opt-hf-gpu/halo__models__attention__backend_setup.py.json",
+  "synced": true
+ },
+ "opt-hf-gpu:halo/kernels/fused_lora.py": {
+  "url": "/code/opt-hf-gpu/halo__kernels__fused_lora.py.json",
+  "synced": true
+ },
+ "opt-hf-gpu:halo/kernels/fused_glu.py": {
+  "url": "/code/opt-hf-gpu/halo__kernels__fused_glu.py.json",
+  "synced": true
+ },
+ "opt-hf-gpu:halo/model_loading/liger/cross_entropy.py": {
+  "url": "/code/opt-hf-gpu/halo__model_loading__liger__cross_entropy.py.json",
+  "synced": true
+ },
+ "opt-hf-gpu:halo/trainers/sft.py": {
+  "url": "/code/opt-hf-gpu/halo__trainers__sft.py.json",
+  "synced": true
+ },
+ "opt-hf-gpu:halo/optimizers/adamw_bf16.py": {
+  "url": "/code/opt-hf-gpu/halo__optimizers__adamw_bf16.py.json",
+  "synced": true
+ },
+ "opt-hf-gpu:halo/trainers/parallelism/grad_clipping.py": {
+  "url": "/code/opt-hf-gpu/halo__trainers__parallelism__grad_clipping.py.json",
+  "synced": true
+ },
+ "work-next:halo/data/sources/parquet_pages.py": {
+  "url": "/code/work-next/halo__data__sources__parquet_pages.py.json",
+  "synced": true
+ },
+ "work-next:halo/data/preprocessed/parquet_text.py": {
+  "url": "/code/work-next/halo__data__preprocessed__parquet_text.py.json",
+  "synced": true
+ },
+ "work-next:halo/model_loading/tokenizer_file.py": {
+  "url": "/code/work-next/halo__model_loading__tokenizer_file.py.json",
+  "synced": true
  },
  "work-next:halo/model_loading/tokenizer_backend.py": {
-  "url": "/code/_base/halo__model_loading__tokenizer_backend.py.json",
-  "synced": false
+  "url": "/code/work-next/halo__model_loading__tokenizer_backend.py.json",
+  "synced": true
  },
- "work-next:halo/data/preprocessed/tokenization.py": {
-  "url": "/code/_base/halo__data__preprocessed__tokenization.py.json",
-  "synced": false
+ "work-next:halo/kernels/launch_library.py": {
+  "url": "/code/work-next/halo__kernels__launch_library.py.json",
+  "synced": true
  },
- "work-next:halo/data/collators/packing.py": {
-  "url": "/code/_base/halo__data__collators__packing.py.json",
-  "synced": false
+ "work-next:halo/model_loading/csrc/byte_level_bpe.c": {
+  "url": "/code/work-next/halo__model_loading__csrc__byte_level_bpe.c.json",
+  "synced": true
  },
- "work-next:halo/data/pipeline/column_retyping.py": {
-  "url": "/code/_base/halo__data__pipeline__column_retyping.py.json",
-  "synced": false
+ "work-next:halo/model_loading/byte_level_bpe.py": {
+  "url": "/code/work-next/halo__model_loading__byte_level_bpe.py.json",
+  "synced": true
  },
- "opt-gemma-next:scripts/benchmarks/reference/preparation.py": {
-  "url": "/code/_base/scripts__benchmarks__reference__preparation.py.json",
-  "synced": false
+ "work-next:halo/model_loading/csrc/generate_unicode_classes.py": {
+  "url": "/code/work-next/halo__model_loading__csrc__generate_unicode_classes.py.json",
+  "synced": true
  },
- "opt-gemma-next:halo/data/pipeline/coordinated_map.py": {
-  "url": "/code/_base/halo__data__pipeline__coordinated_map.py.json",
-  "synced": false
+ "work-next:halo/data/pipeline/csrc/document_packing.c": {
+  "url": "/code/work-next/halo__data__pipeline__csrc__document_packing.c.json",
+  "synced": true
+ },
+ "work-next:halo/data/pipeline/document_packing.py": {
+  "url": "/code/work-next/halo__data__pipeline__document_packing.py.json",
+  "synced": true
+ },
+ "work-next:halo/data/pipeline/coordinated_map.py": {
+  "url": "/code/work-next/halo__data__pipeline__coordinated_map.py.json",
+  "synced": true
+ },
+ "opt-gemma-next:halo/data/sources/parquet_pages.py": {
+  "url": "/code/opt-gemma-next/halo__data__sources__parquet_pages.py.json",
+  "synced": true
+ },
+ "opt-gemma-next:halo/data/preprocessed/parquet_text.py": {
+  "url": "/code/opt-gemma-next/halo__data__preprocessed__parquet_text.py.json",
+  "synced": true
+ },
+ "opt-gemma-next:halo/model_loading/tokenizer_file.py": {
+  "url": "/code/opt-gemma-next/halo__model_loading__tokenizer_file.py.json",
+  "synced": true
  },
  "opt-gemma-next:halo/model_loading/tokenizer_backend.py": {
-  "url": "/code/_base/halo__model_loading__tokenizer_backend.py.json",
-  "synced": false
+  "url": "/code/opt-gemma-next/halo__model_loading__tokenizer_backend.py.json",
+  "synced": true
  },
- "opt-gemma-next:halo/data/preprocessed/tokenization.py": {
-  "url": "/code/_base/halo__data__preprocessed__tokenization.py.json",
-  "synced": false
+ "opt-gemma-next:halo/kernels/launch_library.py": {
+  "url": "/code/opt-gemma-next/halo__kernels__launch_library.py.json",
+  "synced": true
  },
- "opt-gemma-next:halo/data/collators/packing.py": {
-  "url": "/code/_base/halo__data__collators__packing.py.json",
-  "synced": false
+ "opt-gemma-next:halo/model_loading/csrc/byte_level_bpe.c": {
+  "url": "/code/opt-gemma-next/halo__model_loading__csrc__byte_level_bpe.c.json",
+  "synced": true
  },
- "opt-gemma-next:halo/data/pipeline/column_retyping.py": {
-  "url": "/code/_base/halo__data__pipeline__column_retyping.py.json",
-  "synced": false
+ "opt-gemma-next:halo/model_loading/byte_level_bpe.py": {
+  "url": "/code/opt-gemma-next/halo__model_loading__byte_level_bpe.py.json",
+  "synced": true
  },
- "opt-gpt-oss-next:scripts/benchmarks/reference/preparation.py": {
-  "url": "/code/_base/scripts__benchmarks__reference__preparation.py.json",
-  "synced": false
+ "opt-gemma-next:halo/model_loading/csrc/generate_unicode_classes.py": {
+  "url": "/code/opt-gemma-next/halo__model_loading__csrc__generate_unicode_classes.py.json",
+  "synced": true
  },
- "opt-gpt-oss-next:halo/data/pipeline/coordinated_map.py": {
-  "url": "/code/_base/halo__data__pipeline__coordinated_map.py.json",
-  "synced": false
+ "opt-gemma-next:halo/data/pipeline/csrc/document_packing.c": {
+  "url": "/code/opt-gemma-next/halo__data__pipeline__csrc__document_packing.c.json",
+  "synced": true
+ },
+ "opt-gemma-next:halo/data/pipeline/document_packing.py": {
+  "url": "/code/opt-gemma-next/halo__data__pipeline__document_packing.py.json",
+  "synced": true
+ },
+ "opt-gemma-next:halo/data/pipeline/coordinated_map.py": {
+  "url": "/code/opt-gemma-next/halo__data__pipeline__coordinated_map.py.json",
+  "synced": true
+ },
+ "opt-gpt-oss-next:halo/data/sources/parquet_pages.py": {
+  "url": "/code/opt-gpt-oss-next/halo__data__sources__parquet_pages.py.json",
+  "synced": true
+ },
+ "opt-gpt-oss-next:halo/data/preprocessed/parquet_text.py": {
+  "url": "/code/opt-gpt-oss-next/halo__data__preprocessed__parquet_text.py.json",
+  "synced": true
+ },
+ "opt-gpt-oss-next:halo/model_loading/tokenizer_file.py": {
+  "url": "/code/opt-gpt-oss-next/halo__model_loading__tokenizer_file.py.json",
+  "synced": true
  },
  "opt-gpt-oss-next:halo/model_loading/tokenizer_backend.py": {
-  "url": "/code/_base/halo__model_loading__tokenizer_backend.py.json",
-  "synced": false
+  "url": "/code/opt-gpt-oss-next/halo__model_loading__tokenizer_backend.py.json",
+  "synced": true
  },
- "opt-gpt-oss-next:halo/data/preprocessed/tokenization.py": {
-  "url": "/code/_base/halo__data__preprocessed__tokenization.py.json",
-  "synced": false
+ "opt-gpt-oss-next:halo/kernels/launch_library.py": {
+  "url": "/code/opt-gpt-oss-next/halo__kernels__launch_library.py.json",
+  "synced": true
  },
- "opt-gpt-oss-next:halo/data/collators/packing.py": {
-  "url": "/code/_base/halo__data__collators__packing.py.json",
-  "synced": false
+ "opt-gpt-oss-next:halo/model_loading/csrc/byte_level_bpe.c": {
+  "url": "/code/opt-gpt-oss-next/halo__model_loading__csrc__byte_level_bpe.c.json",
+  "synced": true
  },
- "opt-gpt-oss-next:halo/data/pipeline/column_retyping.py": {
-  "url": "/code/_base/halo__data__pipeline__column_retyping.py.json",
-  "synced": false
+ "opt-gpt-oss-next:halo/model_loading/byte_level_bpe.py": {
+  "url": "/code/opt-gpt-oss-next/halo__model_loading__byte_level_bpe.py.json",
+  "synced": true
  },
- "opt-nemotron-next:scripts/benchmarks/reference/preparation.py": {
-  "url": "/code/_base/scripts__benchmarks__reference__preparation.py.json",
-  "synced": false
+ "opt-gpt-oss-next:halo/model_loading/csrc/generate_unicode_classes.py": {
+  "url": "/code/opt-gpt-oss-next/halo__model_loading__csrc__generate_unicode_classes.py.json",
+  "synced": true
  },
- "opt-nemotron-next:halo/data/pipeline/coordinated_map.py": {
-  "url": "/code/_base/halo__data__pipeline__coordinated_map.py.json",
-  "synced": false
+ "opt-gpt-oss-next:halo/data/pipeline/csrc/document_packing.c": {
+  "url": "/code/opt-gpt-oss-next/halo__data__pipeline__csrc__document_packing.c.json",
+  "synced": true
+ },
+ "opt-gpt-oss-next:halo/data/pipeline/document_packing.py": {
+  "url": "/code/opt-gpt-oss-next/halo__data__pipeline__document_packing.py.json",
+  "synced": true
+ },
+ "opt-gpt-oss-next:halo/data/pipeline/coordinated_map.py": {
+  "url": "/code/opt-gpt-oss-next/halo__data__pipeline__coordinated_map.py.json",
+  "synced": true
+ },
+ "opt-nemotron-next:halo/data/sources/parquet_pages.py": {
+  "url": "/code/opt-nemotron-next/halo__data__sources__parquet_pages.py.json",
+  "synced": true
+ },
+ "opt-nemotron-next:halo/data/preprocessed/parquet_text.py": {
+  "url": "/code/opt-nemotron-next/halo__data__preprocessed__parquet_text.py.json",
+  "synced": true
+ },
+ "opt-nemotron-next:halo/model_loading/tokenizer_file.py": {
+  "url": "/code/opt-nemotron-next/halo__model_loading__tokenizer_file.py.json",
+  "synced": true
  },
  "opt-nemotron-next:halo/model_loading/tokenizer_backend.py": {
-  "url": "/code/_base/halo__model_loading__tokenizer_backend.py.json",
-  "synced": false
+  "url": "/code/opt-nemotron-next/halo__model_loading__tokenizer_backend.py.json",
+  "synced": true
  },
- "opt-nemotron-next:halo/data/preprocessed/tokenization.py": {
-  "url": "/code/_base/halo__data__preprocessed__tokenization.py.json",
-  "synced": false
+ "opt-nemotron-next:halo/kernels/launch_library.py": {
+  "url": "/code/opt-nemotron-next/halo__kernels__launch_library.py.json",
+  "synced": true
  },
- "opt-nemotron-next:halo/data/collators/packing.py": {
-  "url": "/code/_base/halo__data__collators__packing.py.json",
-  "synced": false
+ "opt-nemotron-next:halo/model_loading/csrc/byte_level_bpe.c": {
+  "url": "/code/opt-nemotron-next/halo__model_loading__csrc__byte_level_bpe.c.json",
+  "synced": true
  },
- "opt-nemotron-next:halo/data/pipeline/column_retyping.py": {
-  "url": "/code/_base/halo__data__pipeline__column_retyping.py.json",
-  "synced": false
+ "opt-nemotron-next:halo/model_loading/byte_level_bpe.py": {
+  "url": "/code/opt-nemotron-next/halo__model_loading__byte_level_bpe.py.json",
+  "synced": true
+ },
+ "opt-nemotron-next:halo/model_loading/csrc/generate_unicode_classes.py": {
+  "url": "/code/opt-nemotron-next/halo__model_loading__csrc__generate_unicode_classes.py.json",
+  "synced": true
+ },
+ "opt-nemotron-next:halo/data/pipeline/csrc/document_packing.c": {
+  "url": "/code/opt-nemotron-next/halo__data__pipeline__csrc__document_packing.c.json",
+  "synced": true
+ },
+ "opt-nemotron-next:halo/data/pipeline/document_packing.py": {
+  "url": "/code/opt-nemotron-next/halo__data__pipeline__document_packing.py.json",
+  "synced": true
+ },
+ "opt-nemotron-next:halo/data/pipeline/coordinated_map.py": {
+  "url": "/code/opt-nemotron-next/halo__data__pipeline__coordinated_map.py.json",
+  "synced": true
  }
 }
