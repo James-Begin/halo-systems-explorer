@@ -10,33 +10,128 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as OptGemmaRouteImport } from './routes/opt-gemma'
+import { Route as OptGptOssRouteImport } from './routes/opt-gpt-oss'
+import { Route as OptHfRouteImport } from './routes/opt-hf'
+import { Route as OptInklingRouteImport } from './routes/opt-inkling'
+import { Route as OptMetaRouteImport } from './routes/opt-meta'
+import { Route as OptMistralRouteImport } from './routes/opt-mistral'
+import { Route as OptNemotronRouteImport } from './routes/opt-nemotron'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OptGemmaRoute = OptGemmaRouteImport.update({
+  id: '/opt-gemma',
+  path: '/opt-gemma',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OptGptOssRoute = OptGptOssRouteImport.update({
+  id: '/opt-gpt-oss',
+  path: '/opt-gpt-oss',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OptHfRoute = OptHfRouteImport.update({
+  id: '/opt-hf',
+  path: '/opt-hf',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OptInklingRoute = OptInklingRouteImport.update({
+  id: '/opt-inkling',
+  path: '/opt-inkling',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OptMetaRoute = OptMetaRouteImport.update({
+  id: '/opt-meta',
+  path: '/opt-meta',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OptMistralRoute = OptMistralRouteImport.update({
+  id: '/opt-mistral',
+  path: '/opt-mistral',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OptNemotronRoute = OptNemotronRouteImport.update({
+  id: '/opt-nemotron',
+  path: '/opt-nemotron',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/opt-gemma': typeof OptGemmaRoute
+  '/opt-gpt-oss': typeof OptGptOssRoute
+  '/opt-hf': typeof OptHfRoute
+  '/opt-inkling': typeof OptInklingRoute
+  '/opt-meta': typeof OptMetaRoute
+  '/opt-mistral': typeof OptMistralRoute
+  '/opt-nemotron': typeof OptNemotronRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/opt-gemma': typeof OptGemmaRoute
+  '/opt-gpt-oss': typeof OptGptOssRoute
+  '/opt-hf': typeof OptHfRoute
+  '/opt-inkling': typeof OptInklingRoute
+  '/opt-meta': typeof OptMetaRoute
+  '/opt-mistral': typeof OptMistralRoute
+  '/opt-nemotron': typeof OptNemotronRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/opt-gemma': typeof OptGemmaRoute
+  '/opt-gpt-oss': typeof OptGptOssRoute
+  '/opt-hf': typeof OptHfRoute
+  '/opt-inkling': typeof OptInklingRoute
+  '/opt-meta': typeof OptMetaRoute
+  '/opt-mistral': typeof OptMistralRoute
+  '/opt-nemotron': typeof OptNemotronRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/opt-gemma'
+    | '/opt-gpt-oss'
+    | '/opt-hf'
+    | '/opt-inkling'
+    | '/opt-meta'
+    | '/opt-mistral'
+    | '/opt-nemotron'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/opt-gemma'
+    | '/opt-gpt-oss'
+    | '/opt-hf'
+    | '/opt-inkling'
+    | '/opt-meta'
+    | '/opt-mistral'
+    | '/opt-nemotron'
+  id:
+    | '__root__'
+    | '/'
+    | '/opt-gemma'
+    | '/opt-gpt-oss'
+    | '/opt-hf'
+    | '/opt-inkling'
+    | '/opt-meta'
+    | '/opt-mistral'
+    | '/opt-nemotron'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  OptGemmaRoute: typeof OptGemmaRoute
+  OptGptOssRoute: typeof OptGptOssRoute
+  OptHfRoute: typeof OptHfRoute
+  OptInklingRoute: typeof OptInklingRoute
+  OptMetaRoute: typeof OptMetaRoute
+  OptMistralRoute: typeof OptMistralRoute
+  OptNemotronRoute: typeof OptNemotronRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +143,67 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/opt-gemma': {
+      id: '/opt-gemma'
+      path: '/opt-gemma'
+      fullPath: '/opt-gemma'
+      preLoaderRoute: typeof OptGemmaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/opt-gpt-oss': {
+      id: '/opt-gpt-oss'
+      path: '/opt-gpt-oss'
+      fullPath: '/opt-gpt-oss'
+      preLoaderRoute: typeof OptGptOssRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/opt-hf': {
+      id: '/opt-hf'
+      path: '/opt-hf'
+      fullPath: '/opt-hf'
+      preLoaderRoute: typeof OptHfRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/opt-inkling': {
+      id: '/opt-inkling'
+      path: '/opt-inkling'
+      fullPath: '/opt-inkling'
+      preLoaderRoute: typeof OptInklingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/opt-meta': {
+      id: '/opt-meta'
+      path: '/opt-meta'
+      fullPath: '/opt-meta'
+      preLoaderRoute: typeof OptMetaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/opt-mistral': {
+      id: '/opt-mistral'
+      path: '/opt-mistral'
+      fullPath: '/opt-mistral'
+      preLoaderRoute: typeof OptMistralRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/opt-nemotron': {
+      id: '/opt-nemotron'
+      path: '/opt-nemotron'
+      fullPath: '/opt-nemotron'
+      preLoaderRoute: typeof OptNemotronRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  OptGemmaRoute: OptGemmaRoute,
+  OptGptOssRoute: OptGptOssRoute,
+  OptHfRoute: OptHfRoute,
+  OptInklingRoute: OptInklingRoute,
+  OptMetaRoute: OptMetaRoute,
+  OptMistralRoute: OptMistralRoute,
+  OptNemotronRoute: OptNemotronRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

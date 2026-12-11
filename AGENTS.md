@@ -28,3 +28,11 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- Routing is TanStack Router file routes (one file per /opt-* page); react-router-dom is not installable on this stack.
+- All content lives in typed modules under `src/data/` (types, tracks, benchmarks, codeFiles); components hold no numbers or copy of their own. Why: each track page must stay a data-only edit.
+- Verbatim source and diffs are not kept in TS. `src/data/codeFiles.ts` lists "<branch>:<path>" keys; `python3 scripts/sync_code.py` writes one JSON per key under `public/code/` and the viewer fetches it on demand. Why: large source text in an imported module is loaded by the server on every request.
+- Code rows are a fixed 20px tall (`code-row`), which scroll-to-line depends on; do not let code lines wrap.
+- Benchmark numbers come only from compare.py result.json; an unreported value is left undefined and rendered as a dash.
