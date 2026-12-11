@@ -13,7 +13,7 @@ export function TrackPage({ id }: { id: string }) {
             <p className="text-xs text-muted-foreground">
               Track <span className="num text-foreground">{track.trackId}</span>
             </p>
-            <h1 className="font-serif-display mt-1 text-[28px] font-semibold leading-tight tracking-[-0.015em] text-foreground sm:text-[32px]">
+            <h1 className="font-serif-display mt-1 break-words text-[26px] font-semibold leading-tight tracking-[-0.015em] text-foreground sm:text-[32px]">
               {track.model}
             </h1>
           </div>
