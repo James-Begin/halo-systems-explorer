@@ -110,18 +110,22 @@ function Inspector({
         </div>
       </div>
 
-      <div key={node.id} className="thin-scroll animate-inspector-zoom min-h-0 flex-1 space-y-5 overflow-y-auto px-5 py-4">
-        <div className="border-b pb-3">
+      <div key={node.id} className="thin-scroll animate-inspector-zoom min-h-0 flex-1 space-y-4 overflow-y-auto px-5 py-4">
+        <div className="border-b pb-2.5">
           <div className="mb-1 flex flex-wrap items-center gap-3">
             <BadgePill badge={node.badge} />
-            {node.tag ? <span className="num text-xs text-muted-foreground">{node.tag}</span> : null}
+            {node.tag ? (
+              <span className="num rounded-[2px] border bg-[#FAFBFD] px-1.5 py-0.5 text-[11px] font-medium text-primary">
+                {node.tag}
+              </span>
+            ) : null}
           </div>
           <h3 className="font-serif-display text-lg font-semibold leading-snug text-foreground">{node.name}</h3>
           <p className="num mt-0.5 text-xs text-muted-foreground">{node.shape}</p>
         </div>
 
         <div>
-          <h4 className="mb-1 text-xs font-semibold text-foreground">Modified source files vs {BASE_SHORT}</h4>
+          <h4 className="mb-1 text-xs font-semibold text-foreground">Files vs {BASE_SHORT}</h4>
           {node.files.length ? (
             <ul className="divide-y border-y">
               {node.files.map((f) => (
@@ -129,23 +133,23 @@ function Inspector({
               ))}
             </ul>
           ) : (
-            <p className="text-[13px] text-muted-foreground">No file modified for this block.</p>
+            <p className="text-xs text-muted-foreground">Untouched base component.</p>
           )}
         </div>
 
         {node.before.length || node.after.length ? (
-          <div className="grid gap-4 border-y py-3 sm:grid-cols-2">
-            <div>
-              <h4 className="mb-1.5 text-xs font-semibold text-removed">Before ({BASE_SHORT})</h4>
-              <ul className="space-y-1 text-[13px] leading-relaxed text-foreground/85">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="rounded-sm border border-[#B91C1C]/20 bg-[#FEF2F2]/50 px-3 py-2.5">
+              <h4 className="mb-1 text-[11px] font-semibold text-removed">Before ({BASE_SHORT})</h4>
+              <ul className="space-y-1 text-xs leading-relaxed text-foreground/85">
                 {node.before.map((x) => (
                   <li key={x}>{x}</li>
                 ))}
               </ul>
             </div>
-            <div className="sm:border-l sm:pl-4">
-              <h4 className="mb-1.5 text-xs font-semibold text-unique">After ({track.branch})</h4>
-              <ul className="space-y-1 text-[13px] leading-relaxed text-foreground/85">
+            <div className="rounded-sm border border-[#1E6F43]/25 bg-[#F2FAF5]/60 px-3 py-2.5">
+              <h4 className="mb-1 text-[11px] font-semibold text-unique">After ({track.branch})</h4>
+              <ul className="space-y-1 text-xs leading-relaxed text-foreground/85">
                 {node.after.map((x) => (
                   <li key={x}>{x}</li>
                 ))}
@@ -154,27 +158,20 @@ function Inspector({
           </div>
         ) : null}
 
-        {node.what ? (
+        {node.what || node.why ? (
           <div>
-            <h4 className="mb-1 text-xs font-semibold text-foreground">What it does</h4>
-            <p className="text-[13px] leading-relaxed text-foreground/85">{node.what}</p>
-          </div>
-        ) : null}
-        {node.why ? (
-          <div>
-            <h4 className="mb-1 text-xs font-semibold text-foreground">Why it is faster</h4>
-            <p className="text-[13px] leading-relaxed text-foreground/85">{node.why}</p>
+            <h4 className="mb-1 text-xs font-semibold text-foreground">Mechanism</h4>
+            <p className="text-[13px] leading-relaxed text-foreground/85">
+              {node.what}
+              {node.why ? ` ${node.why}` : ""}
+            </p>
           </div>
         ) : null}
         {node.badge === "STOCK" ? null : (
-          <>
-            <EditorialList title="Parity checks" items={node.parity} empty="None listed." />
-            <EditorialList
-              title="Fallback guards"
-              items={node.fallbacks}
-              empty="Covered by the reference kit's loss, digest, and ordering checks."
-            />
-          </>
+          <div className="grid gap-3 border-t pt-3 sm:grid-cols-2">
+            <EditorialList title="Parity" items={node.parity} empty="Kit verified." />
+            <EditorialList title="Fallbacks" items={node.fallbacks} empty="Kit loss & digest guarded." />
+          </div>
         )}
       </div>
     </div>

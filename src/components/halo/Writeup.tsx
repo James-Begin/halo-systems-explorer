@@ -320,7 +320,6 @@ function Benchmarks({ track }: { track: TrackData }) {
             ? "Per-point head/base ratio over points both sides fit. Dashed line marks the row's geometric mean."
             : "Peak allocated memory (GiB). Faded crimson bars at 80 GiB mark out-of-memory points."}
       </p>
-
       <ResultTable row={row} />
     </div>
   );
@@ -337,12 +336,8 @@ function Command({ text }: { text: string }) {
 
 export function Writeup({ track }: { track: TrackData }) {
   return (
-    <div className="space-y-14">
-      <section id="summary" className="scroll-mt-20">
-        <KpiStrip kpis={track.kpis} />
-      </section>
-
-      <Section id="benchmarks" title="Benchmarks" aside={`3 interleaved repeats per side · seed 42 · base ${BASE_SHORT}`}>
+    <div className="space-y-12">
+      <Section id="benchmarks" title="Benchmarks" aside={`3 interleaved repeats · seed 42 · base ${BASE_SHORT}`}>
         <Benchmarks track={track} />
       </Section>
 

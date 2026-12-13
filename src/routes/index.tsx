@@ -27,9 +27,9 @@ export const Route = createFileRoute("/")({
 
 type Metric = RowResult["category"];
 const METRICS: [Metric, string, string][] = [
-  ["sft-step-time", "SFT step time (1x H100)", "Geometric mean speedup over base-fitting sweep points, tok/s/GPU."],
-  ["data-processing", "Data processing (16 CPUs)", "Cold-start Parquet-to-packed-Arrow bake speedup, rows/s."],
-  ["tokenization", "Tokenization (16 CPUs)", "Standalone raw-text tokenize_dataset speedup, tokens/s."],
+  ["sft-step-time", "SFT step time (1x H100)", "Geomean tok/s/GPU speedup"],
+  ["data-processing", "Data processing (16 CPUs)", "Cold-start rows/s speedup"],
+  ["tokenization", "Tokenization (16 CPUs)", "Raw-text tokens/s speedup"],
 ];
 
 const AXIS = { fontSize: 11, fontFamily: "var(--font-mono)", fill: "#535A6B" };
@@ -65,7 +65,7 @@ function Comparison() {
         </div>
         <span className="text-xs text-muted-foreground">{note}</span>
       </div>
-      <div className="mt-4 h-[270px]" data-testid="overview-chart">
+      <div className="mt-4 h-[260px]" data-testid="overview-chart">
         {mounted ? (
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={data} margin={{ top: 20, right: 8, left: 0, bottom: 0 }}>
@@ -95,99 +95,129 @@ function Comparison() {
   );
 }
 
+function trackBarPct(id: string): { pct: number; tone: "gpu" | "cpu" } {
+  const rows = benchmarks[id]?.rows ?? [];
+  const gpu = rows.find((r) => r.category === "sft-step-time");
+  if (gpu) return { pct: Math.min(100, (gpu.gain / 2.5) * 100), tone: "gpu" };
+  const dp = rows.find((r) => r.category === "data-processing");
+  return { pct: Math.min(100, ((dp?.gain ?? 0) / 68) * 100), tone: "cpu" };
+}
+
 function Overview() {
   return (
-    <main className="mx-auto max-w-[1160px] space-y-14 px-6 pb-24 pt-10">
-      <header className="border-b border-foreground/20 pb-8">
-        <h1 className="font-serif-display max-w-3xl text-[32px] font-semibold leading-[1.18] tracking-[-0.02em] text-foreground sm:text-[38px]">
-          Optimizing Halo Across Seven Tracks: Kernels, Host Dispatch, and Native Data Bakes
-        </h1>
-        <p className="mt-4 max-w-[68ch] text-[15px] leading-[1.7] text-foreground/85">
-          This technical note documents seven optimization branches built on Halo 1.3.0 (base{" "}
-          <code className="num text-[13px]">{BASE_SHORT}</code>). Three branches accelerate single-H100 SFT step time
-          without changing trained rows, losses, or optimizer updates; four accelerate cold-start 16-CPU data
-          processing and tokenization with bit-identical batch digests. Select any track below to open its interactive
-          architecture schematic beside the verbatim source diffs.
-        </p>
+    <main className="mx-auto max-w-[1160px] space-y-12 px-4 pb-24 pt-8 sm:px-6">
+      <header className="space-y-5">
+        <div>
+          <h1 className="font-serif-display text-[30px] font-semibold leading-[1.18] tracking-[-0.02em] text-foreground sm:text-[36px]">
+            Halo Optimization Notes
+          </h1>
+          <p className="mt-2 max-w-[64ch] text-[15px] text-muted-foreground">
+            Interactive architecture schematics, verbatim source diffs, and 3-repeat benchmarks across seven tracks.
+          </p>
+          <div className="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-xs text-muted-foreground">
+            <span>Team lead: <span className="num text-foreground">{TEAM_LEAD}</span></span>
+            <span>Base: <span className="num text-foreground" title={BASE_COMMIT}>{BASE_SHORT}</span></span>
+            <span>Image: <span className="num text-foreground" title={CONTAINER}>halo:hopper-1.3.0</span></span>
+            <span>Protocol: <span className="num text-foreground">{RUN.repeats} repeats · seed {RUN.seed}</span></span>
+          </div>
+        </div>
 
-        <dl className="mt-6 grid gap-x-8 gap-y-2 border-t pt-4 text-xs sm:grid-cols-2 lg:grid-cols-4">
-          <div>
-            <dt className="text-muted-foreground">Team lead</dt>
-            <dd className="num mt-0.5 font-medium text-foreground">{TEAM_LEAD}</dd>
+        {/* Visual highlight tiles instead of prose with numbers */}
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <Link to="/opt-inkling" className="rounded-sm border bg-[#FAFBFD] px-4 py-3 transition-colors hover:border-primary">
+            <div className="text-xs text-muted-foreground">Top GPU speedup (1x H100)</div>
+            <div className="num mt-1 text-2xl font-semibold text-primary">2.45x</div>
+            <div className="mt-1.5 flex items-center gap-2 text-[11px] text-muted-foreground">
+              <div className="h-1.5 flex-1 overflow-hidden rounded-[1px] bg-[#E8ECF2]">
+                <div className="h-full w-full bg-[#1E40AF]" />
+              </div>
+              <span className="num">Inkling-2-Mini</span>
+            </div>
+          </Link>
+          <Link to="/opt-hf" className="rounded-sm border bg-[#FAFBFD] px-4 py-3 transition-colors hover:border-primary">
+            <div className="text-xs text-muted-foreground">Top CPU data bake (16 CPUs)</div>
+            <div className="num mt-1 text-2xl font-semibold text-unique">67.3x</div>
+            <div className="mt-1.5 flex items-center gap-2 text-[11px] text-muted-foreground">
+              <div className="h-1.5 flex-1 overflow-hidden rounded-[1px] bg-[#E8ECF2]">
+                <div className="h-full w-full bg-[#166534]" />
+              </div>
+              <span className="num">31.8s → 0.47s</span>
+            </div>
+          </Link>
+          <Link to="/opt-meta" className="rounded-sm border bg-[#FAFBFD] px-4 py-3 transition-colors hover:border-primary">
+            <div className="text-xs text-muted-foreground">Peak VRAM freed (80 GiB H100)</div>
+            <div className="num mt-1 text-2xl font-semibold text-foreground">-16.5 GiB</div>
+            <div className="mt-1.5 text-[11px] text-muted-foreground">
+              Unlocks <span className="num font-medium text-unique">8k</span> &amp; <span className="num font-medium text-unique">16k</span> where base OOMs
+            </div>
+          </Link>
+          <div className="rounded-sm border bg-[#FAFBFD] px-4 py-3">
+            <div className="text-xs text-muted-foreground">Reference-kit verification</div>
+            <div className="num mt-1 text-2xl font-semibold text-unique">7 / 7</div>
+            <div className="mt-1.5 text-[11px] text-muted-foreground">
+              Every row <span className="num">PASS</span> · <span className="num">0</span> Unicode diffs
+            </div>
           </div>
-          <div>
-            <dt className="text-muted-foreground">Base commit</dt>
-            <dd className="num mt-0.5 truncate text-foreground" title={BASE_COMMIT}>
-              {BASE_COMMIT.slice(0, 12)}
-            </dd>
-          </div>
-          <div>
-            <dt className="text-muted-foreground">Image</dt>
-            <dd className="num mt-0.5 truncate text-foreground" title={CONTAINER}>
-              halo:hopper-1.3.0
-            </dd>
-          </div>
-          <div>
-            <dt className="text-muted-foreground">Verification</dt>
-            <dd className="mt-0.5 text-foreground">
-              {RUN.repeats} interleaved repeats, seed {RUN.seed}, all kit checks pass
-            </dd>
-          </div>
-        </dl>
+        </div>
       </header>
 
-      <Section id="tracks" title="Submitted tracks" aside="Select any row to open its interactive schematic and verbatim diff.">
+      <Section id="tracks" title="Submitted tracks" aside="Click any track to open its interactive schematic and line-annotated diff.">
         <div className="thin-scroll overflow-x-auto">
-          <table className="w-full min-w-[760px] border-y-[1.5px] border-foreground text-left text-[13px]">
+          <table className="w-full min-w-[740px] border-y-[1.5px] border-foreground text-left text-[13px]">
             <thead>
               <tr className="border-b border-foreground/30 text-xs text-muted-foreground">
                 <th className="py-2.5 pr-4 font-medium">Track</th>
                 <th className="px-3 py-2.5 font-medium">Model</th>
                 <th className="px-3 py-2.5 font-medium">Hardware</th>
                 <th className="px-3 py-2.5 font-medium">Branch</th>
-                <th className="py-2.5 pl-3 text-right font-medium">Measured result</th>
+                <th className="py-2.5 pl-3 text-right font-medium">Measured gain</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border/70">
-              {tracks.map((t) => (
-                <tr key={t.id} className="group transition-colors hover:bg-card">
-                  <td className="py-3 pr-4">
-                    <Link
-                      to={t.route}
-                      className="num font-semibold text-primary underline-offset-4 group-hover:underline"
-                    >
-                      {t.trackId}
-                    </Link>
-                  </td>
-                  <td className="px-3 py-3">
-                    <Link to={t.route} className="block font-medium text-foreground">
-                      {t.model}
-                    </Link>
-                    <span className="mt-0.5 block max-w-[46ch] text-xs text-muted-foreground">{t.setup}</span>
-                  </td>
-                  <td className="px-3 py-3 text-xs text-muted-foreground">
-                    {t.kind === "cpu" ? "16 CPUs" : t.kind === "gpu" ? "1x H100 80GB" : "1x H100 + 16 CPUs"}
-                  </td>
-                  <td className="num px-3 py-3 text-xs text-muted-foreground">{t.branch}</td>
-                  <td className="num py-3 pl-3 text-right font-semibold text-foreground">{t.headline}</td>
-                </tr>
-              ))}
+              {tracks.map((t) => {
+                const bar = trackBarPct(t.id);
+                return (
+                  <tr key={t.id} className="group transition-colors hover:bg-card">
+                    <td className="py-3 pr-4">
+                      <Link to={t.route} className="num font-semibold text-primary underline-offset-4 group-hover:underline">
+                        {t.trackId}
+                      </Link>
+                    </td>
+                    <td className="px-3 py-3">
+                      <Link to={t.route} className="block font-medium text-foreground">
+                        {t.model}
+                      </Link>
+                    </td>
+                    <td className="px-3 py-3 text-xs text-muted-foreground">
+                      {t.kind === "cpu" ? "16 CPUs" : t.kind === "gpu" ? "1x H100" : "1x H100 + 16 CPUs"}
+                    </td>
+                    <td className="num px-3 py-3 text-xs text-muted-foreground">{t.branch}</td>
+                    <td className="py-3 pl-3 text-right">
+                      <div className="ml-auto flex max-w-[240px] items-center justify-end gap-3">
+                        <div className="hidden h-1.5 w-20 overflow-hidden rounded-[1px] bg-[#E8ECF2] sm:block">
+                          <div
+                            className={bar.tone === "gpu" ? "h-full bg-[#1E40AF]" : "h-full bg-[#166534]"}
+                            style={{ width: `${bar.pct}%` }}
+                          />
+                        </div>
+                        <span className="num font-semibold text-foreground">{t.headline}</span>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>
       </Section>
 
-      <Section id="comparison" title="Cross-track benchmark comparison">
+      <Section id="comparison" title="Cross-track comparison">
         <Comparison />
       </Section>
 
-      <Section
-        id="matrix"
-        title="Unique vs. shared attribution matrix"
-        aside="Shared infrastructure is credited once so tracks do not double-count work."
-      >
+      <Section id="matrix" title="Unique vs. shared attribution" aside="Shared infrastructure is credited once.">
         <div className="thin-scroll overflow-x-auto">
-          <table className="w-full min-w-[840px] border-y-[1.5px] border-foreground text-left text-xs">
+          <table className="w-full min-w-[820px] border-y-[1.5px] border-foreground text-left text-xs">
             <thead>
               <tr className="border-b border-foreground/30 text-muted-foreground">
                 <th className="py-2.5 pr-4 font-medium">Optimization</th>

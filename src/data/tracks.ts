@@ -54,10 +54,8 @@ export const PLATFORMS: { platform: string; use: string; scope: string }[] = [
 
 type NodeOpts = Partial<Omit<ArchitectureNode, "id" | "name" | "shape" | "badge" | "files">>;
 
-const KIT_PARITY =
-  "compare.py kit: 3 interleaved repeats per side pass finite_loss, batch_digests, order, data, step1_loss, loss_band, and loss_mean (7/7 PASS).";
-const CPU_PARITY =
-  "compare.py CPU kit: 3 cold interleaved repeats pass inputs, batch_digests, cold_launches, and whole_launch with bit-identical output SHA-256 digests.";
+const KIT_PARITY = "7/7 kit checks pass (3 repeats, seed 42).";
+const CPU_PARITY = "4/4 CPU checks pass (bit-exact SHA-256 digests).";
 
 function n(id: string, name: string, shape: string, badge: Badge, files: string[], o: NodeOpts = {}): ArchitectureNode {
   return {
