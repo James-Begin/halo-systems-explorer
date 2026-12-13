@@ -40,7 +40,7 @@ export const FILE_ANNOTATIONS: Record<string, RawSectionAnnotation[]> = {
       startPattern: "def _fwd_kernel(",
       endPattern: "far_limit = tl.maximum",
       title: "Single-launch Hopper FlashAttention-2 forward",
-      summary: "Processes all batch rows, heads, and query blocks in one Triton launch, keeping Q in SRAM and streaming K/V tiles with Inkling-2's attention sinks folded directly into the online softmax normalizer.",
+      summary: "Processes all batch rows, heads, and query blocks in one Triton launch. Keeps Q in SRAM and streams K/V tiles with Inkling-2's attention sinks folded into the online softmax normalizer.",
       why: "Eliminates FlexAttention's score_mod dispatch overhead and avoids materializing the [B, H, Q, K] score matrix.",
     },
     {
@@ -91,7 +91,7 @@ export const FILE_ANNOTATIONS: Record<string, RawSectionAnnotation[]> = {
       startPattern: "def _attn_res_bwd_dx_kernel(",
       maxLines: 65,
       title: "In-kernel backward coefficient derivation (-1,400 launches/step)",
-      summary: "Derives per-block attention residual backward coefficients directly inside _attn_res_bwd_dx_kernel instead of launching small helper kernels per layer.",
+      summary: "Derives per-block attention residual backward coefficients inside _attn_res_bwd_dx_kernel with no per-layer helper launches.",
       why: "Eliminates ~1,400 host launches per step at 1k x1 where CPU launch time dominates.",
     },
     {
@@ -136,7 +136,7 @@ export const FILE_ANNOTATIONS: Record<string, RawSectionAnnotation[]> = {
       endPattern: "def _device_launches(",
       title: "Direct compiled-kernel launch (11.4 us -> 8.9 us)",
       summary: "Routes first-seen keys through Triton to compile, then invokes compiled kernel.run directly while skipping empty HookChain metadata construction.",
-      why: "Saves ~2.5 us of Python host time per launch across ~3,700 Triton calls/step (+3.5-5.2% on Inkling, +5.3% on Muse at 1k x1). Defers cleanly on torch.compile, pre_run_hooks, or stage inspection.",
+      why: "Saves ~2.5 us of Python host time per launch across ~3,700 Triton calls/step (+3.5-5.2% on Inkling, +5.3% on Muse at 1k x1). Defers to Triton under torch.compile, pre_run_hooks, or stage inspection.",
     },
     {
       startPattern: "def _device_launches(",
@@ -152,21 +152,21 @@ export const FILE_ANNOTATIONS: Record<string, RawSectionAnnotation[]> = {
       maxLines: 10,
       title: "Inkling-2 softcapped SwiGLU mode (_SOFTCAPPED_SILU)",
       summary: "Adds tanh-softcapped gate (cap=4) and up (cap=25) arithmetic directly inside Halo's packed Triton GLU kernel.",
-      why: "Reads packed [N, 2I] expert outputs in place without eager fp32 chunk/cat copies, eliminating the 8k/16k OOM.",
+      why: "Reads packed [N, 2I] expert outputs in place with no eager fp32 chunk/cat copies. Fixes the 8k/16k OOM.",
     },
     {
       startPattern: "def _glu_bwd_fused_lane(",
       endPattern: "def _glu_bwd_fused_lora_drop_kernel(",
       title: "Single-pass GLU backward + LoRA dropout + in-place act recompute",
       summary: "Combines dact_base + masked dact_lora, computes analytical dgate and dup, and overwrites dact_base in place with the recomputed dropped activation for d_lora_A.",
-      why: "Eliminates saving act, act_drop, and the dropout mask — halving MLP activation VRAM from 3.455 to 1.726 GiB/layer on Muse-Glimmer-30B.",
+      why: "Drops saved act, act_drop, and dropout mask buffers. Halves MLP activation VRAM from 3.455 to 1.726 GiB/layer on Muse-Glimmer-30B.",
     },
     {
       startPattern: "def _glu_bwd_fused_lora_drop_kernel(",
       maxLines: 55,
       title: "Coalesced 4-lane Philox4x-7r backward kernel (2,929 GB/s on H200)",
       summary: "Generates 4 uniform random lanes per thread via tl.rand4x(seed, q_idx, n_rounds=7) at BLOCK=1024, num_warps=8 and streams all 4 coalesced lanes through _glu_bwd_fused_lane.",
-      why: "Hits near-peak HBM bandwidth while storing only an 8-byte CPU RNG seed instead of multi-GiB dropout masks.",
+      why: "Hits near-peak HBM bandwidth while storing only an 8-byte CPU RNG seed in place of multi-GiB dropout masks.",
     },
   ],
   "halo/kernels/fused_lora.py": [
@@ -196,7 +196,7 @@ export const FILE_ANNOTATIONS: Record<string, RawSectionAnnotation[]> = {
       maxLines: 18,
       title: "Launch-bound threshold dispatch (16M elements)",
       summary: "Below _PHILOX_LINEAR_MIN_ELEMENTS (16M), uses ATen C++ F.dropout + addmm_ to avoid Python Triton dispatch overhead; above 16M switches to seed-only Philox4x-7r.",
-      why: "Protects launch-bound 1k x1 throughput while unlocking big VRAM savings on large batches and long contexts.",
+      why: "Keeps launch-bound 1k x1 fast while cutting VRAM on large batches and long contexts.",
     },
     {
       startPattern: "class _FusedGLUDownProjLoRA(",
@@ -210,7 +210,7 @@ export const FILE_ANNOTATIONS: Record<string, RawSectionAnnotation[]> = {
       endPattern: "def _has_module_hooks(",
       title: "Recompute-GLU fused into dense full-FT down_proj",
       summary: "Recomputes the SiLU*up activation in place over d_act during backward before computing d_weight = dy.T @ d_act for full fine-tuning.",
-      why: "Cuts Qwen3-4B uncheckpointed full-FT peak VRAM from 78.4 to 62.7 GiB and unlocks 16k x1 on 80 GiB H100.",
+      why: "Cuts Qwen3-4B uncheckpointed full-FT peak VRAM from 78.4 to 62.7 GiB and fits 16k x1 on 80 GiB H100.",
     },
   ],
   "halo/kernels/fused_muse_glimmer.py": [
@@ -226,7 +226,7 @@ export const FILE_ANNOTATIONS: Record<string, RawSectionAnnotation[]> = {
       maxLines: 14,
       title: "DTensor & CUDA safety guard",
       summary: "Checks plain torch.Tensor data (rejecting DTensor weights/inputs) and width <= _MAX_NORM_BLOCK (16,384) before entering Triton.",
-      why: "Ensures tensor-parallel or FSDP sharded weights always dispatch safely through eager PyTorch ops.",
+      why: "Routes tensor-parallel or FSDP sharded weights to eager PyTorch ops.",
     },
     {
       startPattern: "def _sigmoid_mul_fwd_kernel(",
@@ -248,7 +248,7 @@ export const FILE_ANNOTATIONS: Record<string, RawSectionAnnotation[]> = {
       startPattern: "def _qk_norm_rope_bwd_kernel(",
       maxLines: 70,
       title: "Persistent SM-scaled backward with register dW accumulation",
-      summary: "Launches 4 programs per SM looping over token rows, keeping d_q_weight and d_k_weight partial sums in registers before a final reduction.",
+      summary: "Launches 4 programs per SM looping over token rows. Accumulates d_q_weight and d_k_weight partial sums in registers before a final reduction.",
       why: "Avoids atomic weight-gradient writes and maximizes SM occupancy on short sequences.",
     },
   ],
@@ -265,7 +265,7 @@ export const FILE_ANNOTATIONS: Record<string, RawSectionAnnotation[]> = {
       maxLines: 22,
       title: "Direct-path eligibility guard",
       summary: "Matches transformers' exact fast-path conditions: CUDA bf16/fp16, matching Q/V head dims, no attention_mask/softcap/sinks/paged cache, outside torch.compile, and leaves single-row packed position_ids probing to transformers.",
-      why: "Ensures bit-identical fallback on every specialized attention call.",
+      why: "Preserves bit-identical fallback on every specialized attention call.",
     },
     {
       startPattern: "def entry_points_unwrapped(",
@@ -305,7 +305,7 @@ export const FILE_ANNOTATIONS: Record<string, RawSectionAnnotation[]> = {
       startPattern: "def _clip_grad_norm(",
       maxLines: 10,
       title: "Flat-tuple gradient clipping override",
-      summary: "Hands accelerator.clip_grad_norm_ the pre-flattened trainable parameters instead of calling recursive model.parameters(), falling back to super() on mixed-mesh grads.",
+      summary: "Hands accelerator.clip_grad_norm_ the pre-flattened trainable parameters in place of recursive model.parameters(), falling back to super() on mixed-mesh grads.",
       why: "Matches transformers v5.24.1 _clip_grad_norm semantics while cutting host walk overhead every optimizer step.",
     },
   ],
@@ -315,7 +315,7 @@ export const FILE_ANNOTATIONS: Record<string, RawSectionAnnotation[]> = {
       maxLines: 95,
       title: "Big-chunk fused linear cross-entropy (<= 1 GiB logits)",
       summary: "Iterates only supervised (non-ignored) hidden tokens in chunks up to 512M bf16 logit elements, running Liger in-place Triton CE and accumulating d_weight via dw.addmm_.",
-      why: "Eliminates full [B, S, V] logits materialization (unlocking 8k/16k contexts on 80 GiB H100) while keeping lm_head GEMMs large.",
+      why: "Avoids full [B, S, V] logits materialization (fitting 8k/16k on 80 GiB H100) while keeping lm_head GEMMs large.",
     },
   ],
   "halo/optimizers/adamw_bf16.py": [
@@ -330,7 +330,7 @@ export const FILE_ANNOTATIONS: Record<string, RawSectionAnnotation[]> = {
       startPattern: "def defer_grad_scale(",
       maxLines: 20,
       title: "Deferred clip coefficient folded into optimizer step",
-      summary: "Stores the device-resident gradient clip scale tensor and applies it inside the AdamW update instead of running a separate _foreach_mul_ pass.",
+      summary: "Stores the device-resident gradient clip scale tensor and applies it inside the AdamW update, removing the separate _foreach_mul_ pass.",
       why: "Eliminates an entire global HBM read/write pass over all gradient buffers every step.",
     },
   ],
@@ -361,9 +361,9 @@ export const FILE_ANNOTATIONS: Record<string, RawSectionAnnotation[]> = {
     {
       startPattern: "def pack_parquet_text(",
       maxLines: 65,
-      title: "Zero-copy end-to-end bake (30 s -> 0.44-0.67 s)",
+      title: "Zero-copy streaming bake (30 s -> 0.44-0.67 s)",
       summary: "Streams C-encoded document buffers straight into C best-fit-decreasing packing and promotes packed Arrow shards directly as the final artifact.",
-      why: "Eliminates datasets.map temp files, Python row marshaling, and double Arrow serialization (50x-67x end-to-end speedup).",
+      why: "Removes datasets.map temp files, Python row marshaling, and double Arrow serialization (50x-67x full-bake speedup).",
     },
   ],
   "halo/model_loading/csrc/byte_level_bpe.c": [
@@ -560,7 +560,7 @@ function explainSingleLine(raw: string, lang: CodeLanguage): string {
   if (s.includes("tl.program_id(")) return "Reads this CTA/block's parallel program index along the Triton launch grid.";
   if (s.includes("tl.arange(")) return "Builds a vectorized thread-block lane offset vector in registers.";
   if (s.includes("rsqrt(")) return "Reciprocal square root for fp32 RMS normalization.";
-  if (s.includes("addmm_(")) return "In-place cuBLAS GEMM with alpha/beta epilogue fusion — avoids allocating a temporary output buffer.";
+  if (s.includes("addmm_(")) return "In-place cuBLAS GEMM with alpha/beta epilogue fusion. Avoids allocating a temporary output buffer.";
   if (s.includes("torch.ops.flash_attn_3.")) return "Direct C++/CUDA FlashAttention-3 op invocation bypassing Python wrapper layers.";
   if (s.includes("ctx.save_for_backward(")) return "Saves minimal activation/metadata tensors required by the custom autograd backward pass.";
   if (s.includes("F.rms_norm(")) return "Calls PyTorch's native C++ fused RMSNorm kernel directly.";

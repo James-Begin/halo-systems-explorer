@@ -8,9 +8,9 @@ import { CONTAINER, MATRIX, PLATFORMS, TEAM_LEAD, tracks } from "@/data/tracks";
 import type { RowResult } from "@/data/types";
 import { cn } from "@/lib/utils";
 
-const TITLE = "Halo Optimization Notes — White Circle Halo Competition";
+const TITLE = "Halo Optimization Notes | White Circle Halo Competition";
 const DESCRIPTION =
-  "Seven White Circle Halo Competition optimization tracks by @James-Begin: three 1x H100 SFT step-time tracks and four 16-CPU data-processing tracks, with interactive architecture schematics and verbatim source diffs.";
+  "Seven Halo Competition optimization tracks by @James-Begin: three 1x H100 SFT tracks and four 16-CPU data-processing tracks, with schematics, source diffs, and 3-repeat benchmarks.";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -112,7 +112,7 @@ function Overview() {
             Halo Optimization Notes
           </h1>
           <p className="mt-2 max-w-[64ch] text-[15px] text-muted-foreground">
-            Interactive architecture schematics, verbatim source diffs, and 3-repeat benchmarks across seven tracks.
+            Seven Halo optimization tracks: architecture schematics, source diffs, and 3-repeat benchmarks.
           </p>
           <div className="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-xs text-muted-foreground">
             <span>Team lead: <span className="num text-foreground">{TEAM_LEAD}</span></span>
@@ -148,7 +148,7 @@ function Overview() {
             <div className="text-xs text-muted-foreground">Peak VRAM freed (80 GiB H100)</div>
             <div className="num mt-1 text-2xl font-semibold text-foreground">-16.5 GiB</div>
             <div className="mt-1.5 text-[11px] text-muted-foreground">
-              Unlocks <span className="num font-medium text-unique">8k</span> &amp; <span className="num font-medium text-unique">16k</span> where base OOMs
+              Fits <span className="num font-medium text-unique">8k</span> &amp; <span className="num font-medium text-unique">16k</span> where base OOMs
             </div>
           </Link>
           <div className="rounded-sm border bg-[#FAFBFD] px-4 py-3">
@@ -161,7 +161,7 @@ function Overview() {
         </div>
       </header>
 
-      <Section id="tracks" title="Submitted tracks" aside="Click any track to open its interactive schematic and line-annotated diff.">
+      <Section id="tracks" title="Submitted tracks" aside="Select a track for its schematic and source diff.">
         <div className="thin-scroll overflow-x-auto">
           <table className="w-full min-w-[740px] border-y-[1.5px] border-foreground text-left text-[13px]">
             <thead>

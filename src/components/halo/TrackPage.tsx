@@ -102,7 +102,7 @@ function VisualMetricsStrip({ track }: { track: TrackData }) {
         ) : (
           <div className="rounded-sm border bg-[#FAFBFD] px-3.5 py-2.5">
             <div className="flex items-baseline justify-between gap-2">
-              <span className="text-xs text-muted-foreground">Context unlocked (80 GiB)</span>
+              <span className="text-xs text-muted-foreground">New contexts fit (80 GiB)</span>
               <span className="num text-[11px] font-medium text-unique">Base OOM</span>
             </div>
             <div className="mt-2.5 flex flex-wrap gap-2">
@@ -252,7 +252,7 @@ export function TrackPage({ id }: { id: string }) {
 
 export function trackHead(id: string) {
   const t = trackById(id);
-  const title = `${t.model} — ${t.headline} | Halo Optimization Notes`;
+  const title = `${t.model} (${t.headline}) | Halo Optimization Notes`;
   return {
     meta: [
       { title },

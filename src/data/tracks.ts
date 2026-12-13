@@ -28,9 +28,8 @@ export const PLATFORMS: { platform: string; use: string; scope: string }[] = [
   },
   {
     platform: "Lovable",
-    use: "Interactive technical writeup & Halo X-Ray explorer",
-    scope:
-      "Built and hosts this seven-track interactive architecture visualizer, real-source diff explorer, and benchmark dashboard (GitHub-synced; presentation only, no measurements).",
+    use: "Public writeup & code viewer",
+    scope: "Hosts this seven-track writeup and source viewer (GitHub-synced; presentation only, no benchmarks ran here).",
   },
   {
     platform: "Google Cloud",
@@ -185,7 +184,7 @@ function dataStage(mode: "bpe" | "sentencepiece", badge: Badge, tokenizerLabel: 
           what: sp
             ? "Loads Gemma 4's tokenizer.json (SentencePiece-style BPE with byte fallback) directly into Halo's C encoder (encode_spm), processing Arrow string buffers in parallel across 16 threads."
             : `Loads ${tokenizerLabel} tokenizer.json directly into Halo's multi-threaded C byte-level BPE encoder with dynamically generated Unicode class tables and huge-page piece/merge caches.`,
-          why: "Replaces Python/Rust FFI transitions and per-row list allocations with a single contiguous C pass over Arrow UTF-8 buffers, eliminating TLB thrashing on large vocabularies.",
+          why: "Replaces Python/Rust FFI hops and per-row list allocations with one contiguous C pass over Arrow UTF-8 buffers. Huge pages cut TLB misses on large vocabularies.",
           parity: [CPU_PARITY, "Bit-identical token IDs on every document against stock HF Tokenizers."],
           fallbacks: ["Uncovered tokenizer specs fall back automatically to Gigatoken or Hugging Face Tokenizers."],
         },
@@ -206,7 +205,7 @@ function dataStage(mode: "bpe" | "sentencepiece", badge: Badge, tokenizerLabel: 
         before: ["Tokenized rows serialized to temp Arrow, remapped, repacked, and rewritten"],
         after: ["Packed Arrow batches streamed directly in source order to the final output artifact"],
         what: "Bypasses datasets.map temp cache files and Python list conversions by writing packed C buffers directly into Arrow ListArrays and final dataset shards.",
-        why: "Cuts disk write amplification and Arrow/Python marshaling, bringing end-to-end 100k-row FineWeb bakes from ~30 s down to 0.44-0.67 s.",
+        why: "Cuts disk write amplification and Arrow/Python marshaling. Total 100k-row FineWeb bake time drops from ~30 s to 0.44-0.67 s.",
         parity: [CPU_PARITY, "Final Arrow dataset schema, row counts, token counts, and digests match base."],
         fallbacks: ["Non-raw-text modes, chat templates, or multi-split datasets use the standard coordinated_map pipeline."],
       }),
@@ -254,7 +253,7 @@ function stepLoopStage(opts: { moduleWalksBadge: Badge; includeCachedLaunch: boo
         before: ["Every Triton launch binds, specializes, hashes args & builds hook metadata (~11.4 us host)"],
         after: ["First launch per specialization key compiles via Triton; subsequent calls invoke compiled kernel.run directly (~8.9 us)"],
         what: "Wraps non-autotuned @triton.jit kernels with @cached_launch, keying on constexpr values, launch options, tensor dtype + 16-byte alignment, and int width/divisibility classes.",
-        why: "Host-bound 1x H100 LoRA steps execute up to ~3,700 small Triton launches per step; cutting ~2.5 us of Python dispatch per launch yields 3.5-5.3% end-to-end step-time gain at zero VRAM cost.",
+        why: "Host-bound 1x H100 LoRA steps run up to ~3,700 small Triton launches per step. Saving ~2.5 us of Python dispatch per launch cuts total step time by 3.5-5.3% at zero VRAM cost.",
         parity: [KIT_PARITY, "test_triton_launch.py checks every specialization class, misaligned views, launch hooks, fallbacks, and cleared Triton caches bit-for-bit against Triton."],
         fallbacks: ["torch.compile tracing, pre_run_hooks, add_stages_inspection_hook, autotuned kernels, and unreadable arg types (e.g. tensor descriptors) take Triton's normal path."],
       }),
@@ -287,7 +286,7 @@ const makeAdamNode = (badge: Badge, updatesText: string) =>
     focusPattern: "def defer_grad_scale",
     before: ["Separate _foreach_mul_ pass scales every gradient tensor, then per-tensor optimizer launches"],
     after: ["Clip coefficient passed to AdamWBF16.defer_grad_scale and folded into sm_90 multi-tensor step"],
-    what: "Enables AdamWBF16's multi-tensor fused launch on Hopper sm_90 and folds the global L2 clip scale directly into the optimizer kernel instead of launching a separate gradient scaling pass.",
+    what: "Enables AdamWBF16's multi-tensor fused launch on Hopper sm_90 and folds the global L2 clip scale into the optimizer kernel rather than running a separate scaling pass.",
     why: "Halves memory traffic over gradient buffers and collapses hundreds of optimizer kernel launches into one multi-tensor launch.",
     parity: [KIT_PARITY, `Exact optimizer update record: ${updatesText} matched to first base repeat.`],
     fallbacks: ["Non-AdamWBF16 optimizers or mismatched clipped parameter sets fall back immediately to standard in-place _foreach_mul_ scaling."],
@@ -347,7 +346,7 @@ const inklingDecoder: PipelineStage = {
         "Folds softmax sinks into online normalizer, skips bias loads past rel_extent, atomic-free d_position_bias",
       ],
       what: "Replaces FlexAttention on single-document causal rows with a Hopper-tuned Triton FlashAttention-2 kernel natively supporting Inkling-2's attention sinks and bounded relative position bias.",
-      why: "Avoids FlexAttention overhead and atomic contention in d_position_bias while cutting peak activation VRAM (75.5 -> 59.0 GiB at 1k x6 and unlocking 8k/16k).",
+      why: "Removes FlexAttention dispatch overhead and atomic contention in d_position_bias. Peak VRAM drops from 75.5 to 59.0 GiB at 1k x6, and 8k/16k fit on 80 GiB H100.",
       parity: [KIT_PARITY, "Forward and dq/dk/dv/d_sinks/d_position_bias verified against FlexAttention reference."],
       fallbacks: ["Padded batches, packed multi-document rows (non-consecutive position_ids), query.shape[2] != key.shape[2], fp32, head_dim > 128, or KV-cache decode fall back to FlexAttention/eager."],
     }),
@@ -368,7 +367,7 @@ const inklingDecoder: PipelineStage = {
       before: ["Eager fp32 Inkling2SoftcappedSwiGLU with chunk(2) forward & torch.cat backward (144x/step)", "5-6 huge fp32 intermediates cause OOM from ~12.8k tokens"],
       after: ["GluCombine.softcapped_silu (_SOFTCAPPED_SILU = 3) in fused_glu.py reads packed gate_up in place", "Zero fp32 intermediates, @cached_launch on permute/route_sort/GLU"],
       what: "Adds _SOFTCAPPED_SILU mode to halo/kernels/fused_glu.py and binds it in EPInkling2MoELayer._adopt_expert_compute, fusing fp32 tanh softcaps and analytical derivatives over packed [N, 2I] buffers.",
-      why: "Removes 144 chunk/cat copies and multi-hundred-MB fp32 temporary buffers per step, cutting peak VRAM by 16.5 GiB at max batch and enabling 8k/16k sequences on 80 GiB H100.",
+      why: "Removes 144 chunk/cat copies and multi-hundred-MB fp32 temporaries per step. Peak VRAM drops by 16.5 GiB at max batch and 8k/16k sequences fit on 80 GiB H100.",
       parity: [KIT_PARITY, "Behavioral probe verifies softcapped_silu matches upstream act_fn numerically before enabling."],
       fallbacks: ["Mismatched upstream activation probe or CPU execution falls back to softcapped_silu_mul_eager."],
     }),
@@ -393,7 +392,7 @@ const metaDecoder: PipelineStage = {
       what: "Replaces Muse-Glimmer's Gemma-2-style centered (1 + w) RMSNorm with fused Triton forward/backward kernels and routes standard norms to torch.nn.functional.rms_norm.",
       why: "Eliminates eager fp32 intermediate tensors across 208 norm invocations per forward pass.",
       parity: [KIT_PARITY, "test_muse_glimmer_kernels.py checks outputs, dx, and dw against eager fp64 reference."],
-      fallbacks: ["DTensor weights/inputs (TP/FSDP), CPU tensors, or widths > 16384 fall back cleanly to _centered_rms_norm_eager."],
+      fallbacks: ["DTensor weights/inputs (TP/FSDP), CPU tensors, or widths > 16384 fall back to _centered_rms_norm_eager."],
     }),
     n("lora", "Frozen-Base LoRA + Coalesced Philox4x-7r Dropout", "r64 on q, k, v, o, gate, up, down (728 params)", "UNIQUE", [F.lora], {
       tag: "seed-only >= 16M",
@@ -427,7 +426,7 @@ const metaDecoder: PipelineStage = {
       before: ["transformers -> flash_attn_interface -> torch.library wrappers (~0.4 ms Python/dispatch per call)"],
       after: ["Single autograd.Function calling torch.ops.flash_attn_3 directly", "Saves unit-strided launched inputs; yields to transformers when entry points are wrapped"],
       what: "Registers a direct FlashAttention-3 autograd function on ALL_ATTENTION_FUNCTIONS that bypasses flash_attn_interface's Python/torch.library layers while keeping identical layouts and num_splits=1.",
-      why: "Across 52 layers, cutting ~0.4 ms of host overhead per FA3 call significantly accelerates short-context host-bound steps.",
+      why: "Across 52 layers, skipping ~0.4 ms of host dispatch per FA3 call cuts short-context step time.",
       parity: [KIT_PARITY, "test_fa3_launch.py verifies dense, varlen, sliding-window, and strided inputs bit-equal under deterministic backward."],
       fallbacks: ["Masked calls, softcap, sinks, paged KV-cache, torch.compile, non-bf16/fp16, or wrapped flash_attn_interface entry points fall back to transformers' interface."],
     }),
@@ -459,7 +458,7 @@ const metaDecoder: PipelineStage = {
       before: ["Saves act, act_drop, and dropout mask ([N, 19968] each) = 3.455 GiB/layer"],
       after: ["Saves only gate and up; backward fuses dropout-masked grad add + GLU bwd + in-place dropped act recompute in 1 Triton pass"],
       what: "Fuses SiLU*up backward, Philox4x-7r LoRA dropout gradient masking, and in-place recomputation of the dropped activation into one coalesced 4-lane Triton kernel (_glu_bwd_fused_lora_drop_kernel).",
-      why: "Cuts saved MLP activation VRAM in half (3.455 -> 1.726 GiB/layer), dropping peak H100 VRAM from 78.0 -> 64.0 GiB at 1k x6 / 2k x3 and unlocking 8k and 16k sequences.",
+      why: "Halves saved MLP activation VRAM (3.455 -> 1.726 GiB/layer). Peak H100 VRAM drops from 78.0 to 64.0 GiB at 1k x6 / 2k x3, and 8k/16k fit.",
       parity: [KIT_PARITY, "Exact-mask fp32 parity <= 2.24e-07; 728/728 optimizer updates matched."],
       fallbacks: ["Active dropout below 32M elements falls back to ATen dropout + standard down_proj; hooks or non-CUDA tensors fall back to eager."],
     }),
@@ -492,8 +491,8 @@ const hfDecoder: PipelineStage = {
       focusPattern: "def _qk_norm_rope_fwd_kernel",
       before: ["Liger launches q_norm, k_norm, and RoPE separately (3 fwd + 3 bwd launches/layer)"],
       after: ["Single Triton launch fwd + single launch bwd over both Q and K heads"],
-      what: "Fuses Qwen3's per-head q_norm, k_norm, and half-split rotary embedding into one Triton launch each way, preserving Liger's exact llama-mode rounding points.",
-      why: "Eliminates 4 kernel launches per layer (144 launches/step across 36 layers), cutting 1k x1 step time from 111 to 95 ms.",
+      what: "Fuses Qwen3's per-head q_norm, k_norm, and half-split rotary embedding into one Triton launch each way with Liger's exact llama-mode rounding points.",
+      why: "Removes 4 kernel launches per layer (144 per step across 36 layers). Step time at 1k x1 drops from 111 to 95 ms.",
       parity: [KIT_PARITY, "GPU test holds outputs and gradients to Liger; step-1 loss at 1k x1 matches base to 3 decimals (2.1129 vs 2.1134)."],
       fallbacks: ["KV-cache decode, non-Liger RoPE, sharded/hooked head norms, or CPU tensors run the stock Qwen3 attention forward."],
     }),
@@ -503,7 +502,7 @@ const hfDecoder: PipelineStage = {
       focusPattern: "class Fa3Attention",
       before: ["transformers -> flash_attn_interface -> torch.library Python wrappers"],
       after: ["Direct single-autograd call to torch.ops.flash_attn_3.fwd / bwd (credited on opt-hf)"],
-      what: "Calls FA3's CUDA ops directly from one torch.autograd.Function, saving the unit-strided inputs it launched and yielding to transformers whenever entry points are wrapped.",
+      what: "Calls FA3's CUDA ops from one torch.autograd.Function, saves the unit-strided inputs it launched, and yields to transformers whenever entry points are wrapped.",
       why: "Alone drops Qwen3-4B 1k x1 step time from 136 to 123 ms by stripping host dispatch overhead on 36 attention layers.",
       parity: [KIT_PARITY, "test_fa3_launch.py holds outputs and dq/dk/dv bit-equal to transformers under deterministic backward (including strided inputs)."],
       fallbacks: ["Masks, softcap, sinks, paged KV-cache, torch.compile, non-bf16/fp16, or wrapped entry points route to transformers' FA3 interface."],
@@ -514,7 +513,7 @@ const hfDecoder: PipelineStage = {
       before: ["Saves full [N, intermediate] SiLU(gate)*up activation across all 36 uncheckpointed layers"],
       after: ["Saves only gate and up; backward recomputes activated tensor in place over d_act"],
       what: "Runs Qwen3's MLP through fused_glu_down_proj (_FusedGLUDownProjDense), recomputing the GLU activation in place during the fused Triton backward before the d_weight GEMM.",
-      why: "With gradient checkpointing off, eliminating 36 saved MLP activations cuts max-batch VRAM from 78.4 to 62.7 GiB and unlocks 16k x1 on 80 GiB H100.",
+      why: "With gradient checkpointing off, dropping 36 saved MLP activations cuts max-batch VRAM from 78.4 to 62.7 GiB and fits 16k x1 on 80 GiB H100.",
       parity: [KIT_PARITY, "All 7 points outside noise; 398/398 full-FT parameter updates match base."],
       fallbacks: ["Hooked down_proj, FSDP-wrapped linear, mismatched dtypes, or CPU inputs fall back to standard down_proj(glu(gate, up))."],
     }),
@@ -530,7 +529,7 @@ const headStage = (ceBadge: Badge, adamBadge: Badge, updatesText: string, extra:
 
 const museHead = n("muse-head", "MuseHeadTransform (Stock)", "0.196x output_multiplier + 20*tanh(x/20) softcap", "STOCK", [F.headT], {
   focusPattern: "class MuseHeadTransform",
-  what: "Untouched base Halo head transform for Muse-Glimmer-30B. Our chunked fused cross-entropy composes cleanly with MuseHeadTransform per chunk without materializing full [B, S, 202048] logits.",
+  what: "Untouched base Halo head transform for Muse-Glimmer-30B. Chunked fused cross-entropy composes with MuseHeadTransform per chunk without materializing full [B, S, 202048] logits.",
 });
 
 /* ---------------------------------------------------------------- attribution */
@@ -611,7 +610,7 @@ function cpuTrack(
       "Streaming packed bakes apply to packed raw text from a single local Parquet file with no test split.",
       "Measured at 16 pinned CPUs (AMD c7a.8xlarge and Intel c7i.8xlarge); GPU SFT step time is untouched on this branch.",
       ...(t.sentencepiece
-        ? ["Gemma 4 SentencePiece-BPE with byte fallback achieves 8.57x tokenization / 50.36x end-to-end (slightly lower than byte-level BPE due to SentencePiece normalization and byte-fallback rules)."]
+        ? ["Gemma 4 SentencePiece-BPE with byte fallback reaches 8.57x tokenization / 50.36x full bake (lower than byte-level BPE due to SentencePiece normalization and byte-fallback rules)."]
         : []),
     ],
     fallbacks: [
@@ -635,13 +634,13 @@ export const tracks: TrackData[] = [
     pill: "2.45x",
     headline: "2.4460x (+144.60%)",
     summary:
-      "Pure-kernel Inkling-2-Mini LoRA SFT optimization on 1x H100 (no selective GC): geometric mean rises from 2,059.5 to 5,037.6 tok/s/GPU (+144.60%), peak VRAM drops 75.5 -> 59.0 GiB, and 8k/16k contexts fit cleanly where base OOMs.",
+      "Inkling-2-Mini LoRA SFT on 1x H100 (no selective GC): 2,059.5 -> 5,037.6 tok/s/GPU (+144.60%), peak VRAM 75.5 -> 59.0 GiB, 8k and 16k fit where base OOMs.",
     setup: "1x H100 80GB, SFT LoRA r16 (240 trainable params), EP1",
     kpis: [
       { label: "Baseline", value: "2,059.5", sub: "tok/s/GPU geomean (5 pts)" },
       { label: "Head", value: "5,037.6", sub: "tok/s/GPU geomean (5 pts)", tone: "unique" },
       { label: "Speedup", value: "2.4460x", sub: "+144.60% (up to 3.173x at 1k x6)", tone: "primary" },
-      { label: "Peak VRAM / OOM Unlock", value: "75.5 -> 59.0 GiB", sub: "8k & 16k fit (base OOM)", tone: "removed" },
+      { label: "Peak VRAM / Fits", value: "75.5 -> 59.0 GiB", sub: "8k & 16k fit (base OOM)", tone: "removed" },
       { label: "Repeats / Seed", value: "3 / 42", sub: "interleaved, 25 steps" },
       { label: "Kit Checks", value: "7/7 PASS", sub: "240/240 updates matched", tone: "unique" },
     ],
@@ -693,13 +692,13 @@ export const tracks: TrackData[] = [
     pill: "1.49x",
     headline: "1.4853x (+48.53%)",
     summary:
-      "Muse-Glimmer-30B LoRA SFT on 1x H100 (no selective GC): geometric mean rises from 2,122.0 to 3,151.9 tok/s/GPU (+48.53%), peak VRAM drops 78.0 -> 64.0 GiB, and 8k/16k contexts fit cleanly where base OOMs.",
+      "Muse-Glimmer-30B LoRA SFT on 1x H100 (no selective GC): 2,122.0 -> 3,151.9 tok/s/GPU (+48.53%), peak VRAM 78.0 -> 64.0 GiB, 8k and 16k fit where base OOMs.",
     setup: "1x H100 80GB, SFT LoRA r64 (728 trainable params, 52 text layers)",
     kpis: [
       { label: "Baseline", value: "2,122.0", sub: "tok/s/GPU geomean (5 pts)" },
       { label: "Head", value: "3,151.9", sub: "tok/s/GPU geomean (5 pts)", tone: "unique" },
       { label: "Speedup", value: "1.4853x", sub: "+48.53% (1.44x-1.53x across all pts)", tone: "primary" },
-      { label: "Peak VRAM / OOM Unlock", value: "78.0 -> 64.0 GiB", sub: "8k & 16k fit (base OOM)", tone: "removed" },
+      { label: "Peak VRAM / Fits", value: "78.0 -> 64.0 GiB", sub: "8k & 16k fit (base OOM)", tone: "removed" },
       { label: "Repeats / Seed", value: "3 / 42", sub: "interleaved, 25 steps" },
       { label: "Kit Checks", value: "7/7 PASS", sub: "728/728 updates matched", tone: "unique" },
     ],
@@ -751,12 +750,12 @@ export const tracks: TrackData[] = [
     pill: "1.14x / 67x",
     headline: "1.1355x GPU + 67.28x CPU",
     summary:
-      "Flagship HuggingFace-ecosystem stack on 1x H100 full SFT (15,543.3 -> 17,649.4 tok/s/GPU, 1.500x at 1k x1, peak VRAM 78.4 -> 62.7 GiB, 16k unlocked) combined with our 16-CPU streaming Parquet + C BPE + C BFD packer (67.28x data processing, 16.01x tokenization).",
+      "Qwen3-4B full SFT on 1x H100 (15,543.3 -> 17,649.4 tok/s/GPU, 1.500x at 1k x1, peak VRAM 78.4 -> 62.7 GiB, 16k fits) plus 16-CPU streaming Parquet + C BPE + C BFD packer (67.28x data, 16.01x tok).",
     setup: "1x H100 80GB Full SFT (398 trainable params, no GC) + 16-CPU data rows",
     kpis: [
       { label: "GPU Baseline -> Head", value: "15.5k -> 17.6k", sub: "tok/s/GPU geomean (7 pts)", tone: "unique" },
       { label: "GPU Speedup", value: "1.1355x", sub: "+13.55% (1.500x at 1k x1)", tone: "primary" },
-      { label: "Peak VRAM / OOM Unlock", value: "78.4 -> 62.7 GiB", sub: "16k fits (base OOM)", tone: "removed" },
+      { label: "Peak VRAM / Fits", value: "78.4 -> 62.7 GiB", sub: "16k fits (base OOM)", tone: "removed" },
       { label: "CPU Data Processing", value: "67.28x", sub: "31.82 s -> 0.474 s (211k rows/s)", tone: "unique" },
       { label: "CPU Tokenization", value: "16.01x", sub: "29.07 s -> 1.823 s (57.3M tok/s)", tone: "shared" },
       { label: "Kit Checks", value: "7/7 + 4/4 PASS", sub: "398/398 updates + bit-exact digests", tone: "unique" },
@@ -774,7 +773,7 @@ export const tracks: TrackData[] = [
     attribution: [
       { component: "Direct FA3 CUDA op launch (fa3_launch.py)", badge: "UNIQUE", credit: "Credited on opt-hf (reused on opt-meta)." },
       { component: "Dense Qwen3 F.rms_norm (w=2560), 128-wide QK-norm+RoPE, & dense recompute-GLU", badge: "UNIQUE", credit: "Primary Qwen3-4B full-FT kernels (qwen3.py, qk_norm_rope.py, fused_lora.py)." },
-      { component: "C byte-level BPE encoder, C BFD packer & streaming Parquet page reader", badge: "UNIQUE", credit: "Flagship home of the HF-ecosystem CPU stack (67.28x data-processing, 16.01x tokenization)." },
+      { component: "C byte-level BPE encoder, C BFD packer & streaming Parquet page reader", badge: "UNIQUE", credit: "Primary home of the CPU raw-text pipeline (67.28x data-processing, 16.01x tokenization)." },
       { component: "Flat module walks (module_walks.py), Chunked Fused CE, & AdamWBF16 deferred clip", badge: "UNIQUE", credit: "Shared Halo training-loop core credited once on opt-hf." },
     ],
     reproduce: {
