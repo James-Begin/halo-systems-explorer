@@ -193,14 +193,14 @@ function Overview() {
                     </td>
                     <td className="num px-3 py-3 text-xs text-muted-foreground">{t.branch}</td>
                     <td className="py-3 pl-3 text-right">
-                      <div className="ml-auto flex max-w-[240px] items-center justify-end gap-3">
-                        <div className="hidden h-1.5 w-20 overflow-hidden rounded-[1px] bg-[#E8ECF2] sm:block">
+                      <div className="ml-auto flex items-center justify-end gap-3">
+                        <div className="hidden h-1.5 w-16 shrink-0 overflow-hidden rounded-[1px] bg-[#E8ECF2] md:block">
                           <div
                             className={bar.tone === "gpu" ? "h-full bg-[#1E40AF]" : "h-full bg-[#166534]"}
                             style={{ width: `${bar.pct}%` }}
                           />
                         </div>
-                        <span className="num font-semibold text-foreground">{t.headline}</span>
+                        <span className="num whitespace-nowrap font-semibold text-foreground">{t.headline}</span>
                       </div>
                     </td>
                   </tr>

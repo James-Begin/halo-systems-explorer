@@ -7,8 +7,8 @@ const activeClass = "!border-primary !text-foreground font-medium";
 
 export function TopBar() {
   return (
-    <header className="sticky top-0 z-40 border-b bg-background">
-      <div className="mx-auto flex h-12 max-w-[1440px] items-center gap-6 px-6">
+    <header className="sticky top-0 z-40 overflow-x-clip border-b bg-background">
+      <div className="mx-auto flex h-12 max-w-[1440px] items-center gap-4 px-4 sm:gap-6 sm:px-6">
         <Link to="/" className="font-serif-display shrink-0 text-[16px] font-semibold tracking-[-0.01em] text-foreground">
           Halo Optimization Notes
         </Link>

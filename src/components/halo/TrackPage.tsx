@@ -29,7 +29,7 @@ function MetricBar({
     <div className="rounded-sm border bg-[#FAFBFD] px-3.5 py-2.5">
       <div className="flex items-baseline justify-between gap-2">
         <span className="text-xs text-muted-foreground">{label}</span>
-        {sub ? <span className="num text-[11px] font-medium text-unique">{sub}</span> : null}
+        {sub ? <span className="num shrink-0 whitespace-nowrap text-[11px] font-medium text-primary">{sub}</span> : null}
       </div>
       <div className="mt-2 space-y-1.5">
         <div className="flex items-center gap-2">
@@ -37,7 +37,7 @@ function MetricBar({
           <div className="h-2 flex-1 overflow-hidden rounded-[2px] bg-[#E8ECF2]">
             <div className="h-full rounded-[2px] bg-[#94A3B8]" style={{ width: `${Math.max(4, Math.min(100, basePct))}%` }} />
           </div>
-          <span className="num w-[78px] shrink-0 text-right text-[11px] text-muted-foreground">{baseLabel}</span>
+          <span className="num shrink-0 whitespace-nowrap text-right text-[11px] text-muted-foreground">{baseLabel}</span>
         </div>
         <div className="flex items-center gap-2">
           <span className="w-8 shrink-0 text-[10px] font-medium text-foreground">Head</span>
@@ -47,7 +47,7 @@ function MetricBar({
               style={{ width: `${Math.max(4, Math.min(100, headPct))}%` }}
             />
           </div>
-          <span className="num w-[78px] shrink-0 text-right text-[11px] font-semibold text-foreground">{headLabel}</span>
+          <span className="num shrink-0 whitespace-nowrap text-right text-[11px] font-semibold text-foreground">{headLabel}</span>
         </div>
       </div>
     </div>
@@ -210,7 +210,7 @@ function VisualMetricsStrip({ track }: { track: TrackData }) {
 export function TrackPage({ id }: { id: string }) {
   const track = trackById(id);
   return (
-    <main className="mx-auto max-w-[1440px] px-4 pb-24 pt-6 sm:px-6">
+    <main className="mx-auto max-w-[1440px] overflow-x-clip px-4 pb-24 pt-6 sm:px-6">
       <header className="mb-4 flex flex-wrap items-end justify-between gap-x-6 gap-y-2 border-b border-foreground/20 pb-3.5">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
